@@ -26,13 +26,25 @@ def _seed(db, user):
     db.add(UserHistory(user_id=user.id, kind="profile", payload="{}"))
     db.add(
         SavedJob(
-            user_id=user.id, job_id="j1", title="Intern", company="Acme", location="",
-            description="", url="", source="local", status="saved", notes="",
+            user_id=user.id,
+            job_id="j1",
+            title="Intern",
+            company="Acme",
+            location="",
+            description="",
+            url="",
+            source="local",
+            status="saved",
+            notes="",
         )
     )
     db.add(
         EmailOTP(
-            email=user.email, name=user.name, password_hash="x", code_hash="y", attempts=0,
+            email=user.email,
+            name=user.name,
+            password_hash="x",
+            code_hash="y",
+            attempts=0,
             expires_at=datetime.now(UTC) + timedelta(minutes=5),
             last_sent_at=datetime.now(UTC),
         )
@@ -84,12 +96,17 @@ def test_delete_account_removes_everything_and_clears_the_cookie(
     assert db_session.query(UserHistory).filter_by(user_id=other_user.id).count() == 1
 
 
-def test_account_survives_if_vectors_cannot_be_deleted(client, db_session, with_password):
+def test_account_survives_if_vectors_cannot_be_deleted(
+    client, db_session, with_password
+):
     _seed(db_session, with_password)
-    with patch(
-        "app.api.routes_account.delete_user_documents", side_effect=RuntimeError("chroma down")
+    with (
+        patch(
+            "app.api.routes_account.delete_user_documents",
+            side_effect=RuntimeError("chroma down"),
+        ),
+        pytest.raises(RuntimeError),
     ):
-        with pytest.raises(RuntimeError):
-            _delete(client, PASSWORD)
+        _delete(client, PASSWORD)
     assert db_session.query(User).filter_by(id=with_password.id).count() == 1
     assert db_session.query(UserHistory).count() == 1
