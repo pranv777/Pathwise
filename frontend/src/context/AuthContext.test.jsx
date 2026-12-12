@@ -36,40 +36,16 @@ describe('AuthProvider', () => {
     expect(result.current.user).toBeNull()
   })
 
-  it('logs in with email and password', async () => {
+  it('signs in with a Google ID token', async () => {
     mockAxios.get.mockRejectedValue(new Error('401'))
     mockAxios.post.mockResolvedValue({ data: { user: ana } })
     const { result } = await setup()
-
     await act(async () => {
-      await result.current.login('ana@example.com', 'secret123')
+      await result.current.loginWithGoogle('google-token')
     })
-
     expect(mockAxios.post).toHaveBeenCalledWith(
-      '/api/auth/login',
-      { email: 'ana@example.com', password: 'secret123' },
-      { withCredentials: true },
-    )
-    expect(result.current.user).toEqual(ana)
-  })
-
-  it('creates the account only after the OTP is verified', async () => {
-    mockAxios.get.mockRejectedValue(new Error('401'))
-    mockAxios.post.mockResolvedValueOnce({ data: { status: 'otp_sent' } })
-    mockAxios.post.mockResolvedValueOnce({ data: { user: ana } })
-    const { result } = await setup()
-
-    await act(async () => {
-      await result.current.register('Ana', 'ana@example.com', 'secret123')
-    })
-    expect(result.current.user).toBeNull() // not signed in yet
-
-    await act(async () => {
-      await result.current.verifyOtp('ana@example.com', '123456')
-    })
-    expect(mockAxios.post).toHaveBeenLastCalledWith(
-      '/api/auth/verify-otp',
-      { email: 'ana@example.com', otp: '123456' },
+      '/api/auth/google',
+      { credential: 'google-token' },
       { withCredentials: true },
     )
     expect(result.current.user).toEqual(ana)

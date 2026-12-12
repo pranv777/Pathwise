@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
+from uuid import UUID, uuid4
 
 from pydantic import BaseModel, Field
 
@@ -174,6 +176,7 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     reply: str
+    jobs: list[JobListing] = Field(default_factory=list)
 
 
 class HistorySnapshot(BaseModel):
@@ -182,3 +185,24 @@ class HistorySnapshot(BaseModel):
     skill_gap: SkillGapResponse | None = None
     roadmap: LearningRoadmapResponse | None = None
     interview_questions: list[InterviewQuestion] = Field(default_factory=list)
+
+
+class AnalysisRunRequest(BaseModel):
+    run_id: UUID = Field(default_factory=uuid4)
+    profile: StudentProfile
+    job: JobListing
+
+
+class AnalysisResumeRequest(BaseModel):
+    checkpoint_id: str | None = Field(default=None, max_length=64)
+
+
+class AnalysisRunResponse(HistorySnapshot):
+    id: str
+    status: Literal["ready", "running", "failed", "completed"]
+    next_step: str | None
+    completed_steps: list[str]
+    checkpoint_id: str | None
+    error: str
+    created_at: datetime
+    updated_at: datetime

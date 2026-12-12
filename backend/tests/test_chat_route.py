@@ -45,6 +45,28 @@ def test_chat_failure_becomes_a_502(client):
     assert "Assistant failed" in r.json()["detail"]
 
 
+def test_chat_returns_actionable_jobs(client):
+    job = {
+        "id": "job-1",
+        "title": "Python Intern",
+        "company": "Acme",
+        "description": "Build Python services",
+    }
+
+    async def answer(*args, jobs_out):
+        from app.models.schemas import JobListing
+
+        jobs_out.append(JobListing(**job))
+        return "Here is a matching job."
+
+    with patch("app.api.routes_chat.run_chat_orchestrator", side_effect=answer):
+        response = client.post("/api/chat", json={"message": "find python jobs"})
+
+    assert response.status_code == 200
+    assert response.json()["jobs"][0]["id"] == "job-1"
+    assert response.json()["jobs"][0]["description"] == job["description"]
+
+
 def test_chat_rejects_empty_and_oversized_messages(client):
     assert client.post("/api/chat", json={"message": ""}).status_code == 422
     assert client.post("/api/chat", json={"message": "x" * 2001}).status_code == 422

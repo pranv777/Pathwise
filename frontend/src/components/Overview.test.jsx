@@ -24,11 +24,41 @@ const base = () => ({
   interviewQuestions: [],
   onChat: vi.fn().mockResolvedValue('Hello **there**'),
   onNavigate: vi.fn(),
+  onSelectJob: vi.fn(),
+  onToggleSave: vi.fn(),
 })
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  sessionStorage.clear()
+})
 
 describe('Overview', () => {
+  it('restores chat after remounting and keeps job actions available', async () => {
+    const job = { id: 'chat-job', title: 'Python Intern', company: 'Acme', location: 'Pune' }
+    const props = { ...base(), chatStorageKey: 'chat-user-1' }
+    props.onChat.mockResolvedValue({ reply: 'Found a role', jobs: [job] })
+    const first = render(<Overview {...props} />)
+    await userEvent.type(screen.getByPlaceholderText('Ask a question…'), 'find jobs{enter}')
+    await screen.findByText('Found a role')
+    first.unmount()
+    render(<Overview {...props} />)
+    expect(screen.getByText('find jobs')).toBeInTheDocument()
+    expect(screen.getByText('Found a role')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Analyze this job' }))
+    expect(props.onSelectJob).toHaveBeenCalledWith(job)
+    await userEvent.click(screen.getByRole('button', { name: 'Save job' }))
+    expect(props.onToggleSave).toHaveBeenCalledWith(job)
+  })
+
+  it('keeps chat histories separate for different users', () => {
+    sessionStorage.setItem(
+      'chat-user-1',
+      JSON.stringify([{ role: 'user', text: 'Private question' }]),
+    )
+    render(<Overview {...base()} chatStorageKey="chat-user-2" />)
+    expect(screen.queryByText('Private question')).not.toBeInTheDocument()
+  })
   it('greets the user by first name, or shows the product name', () => {
     const { unmount } = render(<Overview {...base()} />)
     expect(screen.getByRole('heading', { name: 'Welcome back, Asha' })).toBeInTheDocument()

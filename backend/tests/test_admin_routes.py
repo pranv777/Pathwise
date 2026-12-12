@@ -134,8 +134,8 @@ def test_overview_days_are_validated(client, admin, drives_dir):
 
 
 def _two_students(db_session):
-    a = User(email="asha@x.com", name="Asha", password_hash=None)
-    b = User(email="ravi@y.com", name="Ravi", password_hash=None, status="suspended")
+    a = User(email="asha@x.com", name="Asha", google_id=None)
+    b = User(email="ravi@y.com", name="Ravi", google_id=None, status="suspended")
     db_session.add_all([a, b])
     db_session.commit()
     return a, b

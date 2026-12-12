@@ -1,17 +1,23 @@
 from fastapi import Depends, HTTPException, Request, status
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.auth.db import get_db
 from app.auth.models import User
 from app.auth.security import decode_access_token
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
+bearer_scheme = HTTPBearer(auto_error=False)
+
+
+def _bearer_token(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+) -> str | None:
+    return credentials.credentials if credentials else None
 
 
 def get_current_user(
     request: Request,
-    header_token: str | None = Depends(oauth2_scheme),
+    header_token: str | None = Depends(_bearer_token),
     db: Session = Depends(get_db),
 ) -> User:
     token = request.cookies.get("access_token") or header_token

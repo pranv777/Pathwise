@@ -57,7 +57,7 @@ function SavedCard({ item, onUpdate, onRemove, onAnalyze }) {
         className="w-full text-sm px-3 py-2 rounded-md border border-hairline focus:border-cobalt outline-none resize-y"
       />
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button onClick={() => onAnalyze(job)} className="btn-primary !px-3 !py-2 text-xs">
           Analyze match <ArrowRight size={13} />
         </button>

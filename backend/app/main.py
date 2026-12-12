@@ -13,6 +13,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from app.admin.routes import router as admin_router
 from app.api import (
     routes_account,
+    routes_analysis,
     routes_auth,
     routes_campus,
     routes_chat,
@@ -73,6 +74,7 @@ protected = [Depends(get_current_user)]
 app.include_router(routes_resume.router, dependencies=protected)
 app.include_router(routes_jobs.router, dependencies=protected)
 app.include_router(routes_matching.router, dependencies=protected)
+app.include_router(routes_analysis.router, dependencies=protected)
 app.include_router(routes_skills.router, dependencies=protected)
 app.include_router(routes_learning.router, dependencies=protected)
 app.include_router(routes_interview.router, dependencies=protected)

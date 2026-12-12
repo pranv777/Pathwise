@@ -15,6 +15,14 @@ const apiMock = vi.hoisted(() => ({
   saveJob: vi.fn(),
   removeSavedJob: vi.fn(),
   updateSavedJob: vi.fn(),
+  matchScore: vi.fn(),
+  skillGap: vi.fn(),
+  saveHistory: vi.fn(),
+  chat: vi.fn(),
+  analysisRuns: vi.fn(),
+  createAnalysisRun: vi.fn(),
+  getAnalysisRun: vi.fn(),
+  resumeAnalysisRun: vi.fn(),
 }))
 
 vi.mock('./api/client.js', () => ({ default: apiMock }))
@@ -39,6 +47,31 @@ const job = {
 
 const signedIn = (logout = vi.fn()) => mockUseAuth.mockReturnValue({ user, loading: false, logout })
 
+const stages = ['job_analysis', 'skill_gaps', 'learning', 'interview']
+const savedPlan = (count, status = count === 4 ? 'completed' : 'ready') => ({
+  id: 'plan-1',
+  job,
+  status,
+  next_step: stages[count] || null,
+  completed_steps: stages.slice(0, count),
+  checkpoint_id: count ? `checkpoint-${count}` : null,
+  match: count
+    ? {
+        match_score: 80,
+        matched_skills: ['Python'],
+        missing_skills: ['Docker'],
+        rationale: 'Good fit',
+      }
+    : null,
+  skill_gap:
+    count > 1
+      ? { missing_skills: ['Docker'], priority_order: ['Docker'], explanation: 'Learn Docker' }
+      : null,
+  roadmap: count > 2 ? { roadmap: [], total_estimated_weeks: 2 } : null,
+  interview_questions: [],
+  error: status === 'failed' ? 'Resume to retry.' : '',
+})
+
 describe('App', () => {
   beforeEach(() => {
     vi.stubGlobal(
@@ -50,6 +83,52 @@ describe('App', () => {
     apiMock.getProfile.mockResolvedValue({ data: { profile: null } })
     apiMock.savedJobs.mockResolvedValue({ data: [] })
     apiMock.searchJobs.mockResolvedValue({ data: { jobs: [job], tool_used: 'local_fallback' } })
+    apiMock.saveHistory.mockResolvedValue({})
+    apiMock.analysisRuns.mockResolvedValue({ data: [] })
+  })
+
+  it('resumes the saved workflow after a failed skill-gap stage', async () => {
+    apiMock.getProfile.mockResolvedValue({ data: { profile } })
+    apiMock.createAnalysisRun.mockResolvedValue({ data: savedPlan(0) })
+    apiMock.getAnalysisRun.mockResolvedValue({ data: savedPlan(1, 'failed') })
+    apiMock.resumeAnalysisRun
+      .mockResolvedValueOnce({ data: savedPlan(1) })
+      .mockResolvedValueOnce({ data: savedPlan(1, 'failed') })
+      .mockResolvedValueOnce({ data: savedPlan(2) })
+      .mockResolvedValueOnce({ data: savedPlan(3) })
+      .mockResolvedValueOnce({ data: savedPlan(4) })
+    signedIn()
+    render(<App />)
+    await screen.findByRole('heading', { name: 'Welcome back, Asha' })
+    await userEvent.click(screen.getByRole('button', { name: 'Job Search' }))
+    await userEvent.type(
+      screen.getByPlaceholderText('e.g. backend engineer intern, python'),
+      'Python',
+    )
+    await userEvent.click(screen.getByRole('button', { name: /^Search$/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /Analyze this job/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Run analysis & preparation' }))
+    await screen.findByText('Resume to retry.')
+    await userEvent.click(screen.getByRole('button', { name: 'Resume preparation plan' }))
+    await screen.findByText('Preparation plan saved')
+    expect(apiMock.createAnalysisRun).toHaveBeenCalledTimes(1)
+    expect(apiMock.resumeAnalysisRun.mock.calls.map((args) => args[1])).toEqual([
+      null,
+      'checkpoint-1',
+      'checkpoint-1',
+      'checkpoint-2',
+      'checkpoint-3',
+    ])
+  })
+
+  it('opens a saved preparation plan after returning to the app', async () => {
+    apiMock.analysisRuns.mockResolvedValue({ data: [savedPlan(2, 'failed')] })
+    signedIn()
+    render(<App />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Open saved plan' }))
+    expect(screen.getByRole('img', { name: 'Match score 80 out of 100' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Resume preparation plan' })).toBeEnabled()
+    expect(apiMock.createAnalysisRun).not.toHaveBeenCalled()
   })
 
   it('shows a loading state while the session is checked', () => {
@@ -78,7 +157,7 @@ describe('App', () => {
   it('locks the workflow tabs until a resume exists', () => {
     signedIn()
     render(<App />)
-    expect(screen.getByRole('button', { name: 'Job Search' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Job Search' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Match & Skill Gap' })).toBeDisabled()
   })
 
@@ -152,6 +231,6 @@ describe('App', () => {
 
     expect(apiMock.deleteMyData).toHaveBeenCalledTimes(1)
     expect(await screen.findByRole('heading', { name: 'Pathwise' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Job Search' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Job Search' })).toBeEnabled()
   })
 })

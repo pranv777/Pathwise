@@ -40,7 +40,10 @@ export default function JobSearch({
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="panel p-4 flex gap-3">
+      <form
+        onSubmit={handleSubmit}
+        className="panel p-4 flex flex-col sm:flex-row sm:flex-wrap gap-3"
+      >
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -53,7 +56,7 @@ export default function JobSearch({
           onChange={(e) => setLocation(e.target.value)}
           maxLength={100}
           placeholder="Location (optional)"
-          className="w-48 text-sm px-3 py-2.5 rounded-md border border-hairline focus:border-cobalt outline-none"
+          className="w-full sm:w-48 text-sm px-3 py-2.5 rounded-md border border-hairline focus:border-cobalt outline-none"
         />
         <select
           value={jobType}
@@ -105,7 +108,7 @@ export default function JobSearch({
                 <p className="text-sm text-ink leading-relaxed mt-3 line-clamp-3">
                   {job.description}
                 </p>
-                <div className="flex items-center gap-3 mt-4">
+                <div className="flex flex-wrap items-center gap-3 mt-4">
                   <button
                     onClick={() => onSelectJob(job)}
                     className="btn-primary !px-3 !py-2 text-xs"

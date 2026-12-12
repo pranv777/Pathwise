@@ -1,29 +1,62 @@
+import os
+from contextlib import contextmanager
+from uuid import uuid4
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.schema import CreateSchema, DropSchema
 
 from app.auth.db import Base, get_db
 from app.auth.dependencies import get_current_user
 from app.auth.models import User
 from app.auth.security import create_access_token
+from app.config import Settings, settings
 from app.main import app
 
-TEST_DB_URL = "sqlite:///:memory:"
-engine = create_engine(
-    TEST_DB_URL,
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool,
+TEST_DB_URL = Settings._normalize_db_url(
+    os.environ.get("TEST_DATABASE_URL", settings.database_url)
 )
+
+
+def _schema_engine():
+    schema = f"pathwise_test_{uuid4().hex}"
+    url = make_url(TEST_DB_URL).update_query_dict(
+        {"options": f"-csearch_path={schema}"}
+    )
+    return schema, create_engine(url, pool_pre_ping=True)
+
+
+@contextmanager
+def _temporary_schema(schema, database_engine):
+    with database_engine.begin() as connection:
+        connection.execute(CreateSchema(schema))
+    try:
+        yield database_engine
+    finally:
+        with database_engine.begin() as connection:
+            connection.execute(DropSchema(schema, cascade=True))
+        database_engine.dispose()
+
+
+TEST_SCHEMA, engine = _schema_engine()
 TestSessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
 @pytest.fixture(scope="session", autouse=True)
 def create_test_tables():
-    Base.metadata.create_all(bind=engine)
-    yield
-    Base.metadata.drop_all(bind=engine)
+    with _temporary_schema(TEST_SCHEMA, engine):
+        Base.metadata.create_all(bind=engine)
+        yield
+
+
+@pytest.fixture()
+def isolated_database():
+    schema, database_engine = _schema_engine()
+    with _temporary_schema(schema, database_engine):
+        yield database_engine
 
 
 @pytest.fixture()
@@ -46,7 +79,7 @@ def test_user(db_session):
     unique = uuid.uuid4().hex[:8]
     user = User(
         email=f"test-{unique}@example.com",
-        password_hash=None,
+        google_id=None,
         name="Test User",
     )
     db_session.add(user)
@@ -91,7 +124,7 @@ def other_user(db_session):
     unique = uuid.uuid4().hex[:8]
     user = User(
         email=f"other-{unique}@example.com",
-        password_hash=None,
+        google_id=None,
         name="Other User",
     )
     db_session.add(user)

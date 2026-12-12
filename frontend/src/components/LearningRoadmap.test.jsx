@@ -10,10 +10,23 @@ const roadmap = {
 }
 
 describe('LearningRoadmap', () => {
-  it.each([[null], [{ missing_skills: [] }]])('asks for a skill-gap analysis first (%#)', (g) => {
+  it.each([[null]])('asks for a skill-gap analysis first (%#)', (g) => {
     render(<LearningRoadmap skillGap={g} roadmap={null} loading={false} onGenerate={vi.fn()} />)
     expect(screen.getByText(/Run a skill-gap analysis/)).toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('suggests interview practice when no skill gaps remain', () => {
+    render(
+      <LearningRoadmap
+        skillGap={{ missing_skills: [] }}
+        roadmap={null}
+        loading={false}
+        onGenerate={vi.fn()}
+      />,
+    )
+    expect(screen.getByText(/No skill gaps identified/)).toBeInTheDocument()
+    expect(screen.queryByText(/Run a skill-gap analysis/)).not.toBeInTheDocument()
   })
 
   it('offers to generate when there is no roadmap yet', async () => {

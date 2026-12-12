@@ -1,0 +1,209 @@
+"""User-owned LangGraph runs with durable checkpoints and retry-safe advancement."""
+
+import json
+import logging
+from datetime import UTC, datetime, timedelta
+from uuid import UUID, uuid4
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy import or_, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.agents.analysis_checkpoint import (
+    LEASE_SECONDS,
+    AnalysisSaver,
+    WorkflowLeaseLost,
+)
+from app.agents.analysis_workflow import RESULT_KEYS, STEPS, build_analysis_graph
+from app.auth.db import get_db
+from app.auth.dependencies import get_current_user
+from app.auth.models import AnalysisRun, User
+from app.models.schemas import (
+    AnalysisResumeRequest,
+    AnalysisRunRequest,
+    AnalysisRunResponse,
+)
+from app.rate_limit import limiter
+
+router = APIRouter(prefix="/api/analysis-runs", tags=["analysis workflow"])
+logger = logging.getLogger(__name__)
+
+
+def _owned_run(db: Session, run_id: str, user_id: int) -> AnalysisRun:
+    row = db.query(AnalysisRun).filter_by(id=run_id, user_id=user_id).first()
+    if row is None:
+        raise HTTPException(404, "Preparation plan not found.")
+    return row
+
+
+def _graph(db: Session, run_id: str, token: str | None = None):
+    return build_analysis_graph(
+        AnalysisSaver(sessionmaker(bind=db.get_bind()), run_id, token)
+    )
+
+
+def _describe(db: Session, row: AnalysisRun) -> AnalysisRunResponse:
+    snapshot = _graph(db, row.id).get_state({"configurable": {"thread_id": row.id}})
+    checkpoint_id = snapshot.config.get("configurable", {}).get("checkpoint_id")
+    next_step = (
+        snapshot.next[0] if snapshot.next else (None if checkpoint_id else STEPS[0])
+    )
+    status = row.status
+    if next_step is None:
+        status = "completed"
+    elif status == "running" and (
+        row.lease_until is None
+        or row.lease_until.replace(tzinfo=UTC) <= datetime.now(UTC)
+    ):
+        status = "ready"
+    state = snapshot.values
+    return AnalysisRunResponse(
+        id=row.id,
+        status=status,
+        next_step=next_step,
+        completed_steps=[step for step, key in zip(STEPS, RESULT_KEYS) if key in state],
+        checkpoint_id=checkpoint_id,
+        error="A preparation step failed. Resume to retry it."
+        if status == "failed"
+        else "",
+        job=json.loads(row.inputs)["job"],
+        **{key: state[key] for key in RESULT_KEYS if key in state},
+        created_at=row.created_at,
+        updated_at=row.updated_at,
+    )
+
+
+@router.post("", response_model=AnalysisRunResponse, status_code=201)
+@limiter.limit("15/minute")
+def create_run(
+    request: Request,
+    body: AnalysisRunRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    run_id = str(body.run_id)
+    inputs = {"profile": body.profile.model_dump(), "job": body.job.model_dump()}
+    row = db.get(AnalysisRun, run_id)
+    if row is None:
+        row = AnalysisRun(id=run_id, user_id=current_user.id, inputs=json.dumps(inputs))
+        db.add(row)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            row = _owned_run(db, run_id, current_user.id)
+    if row.user_id != current_user.id or json.loads(row.inputs) != inputs:
+        raise HTTPException(
+            409, "This request identifier already belongs to another preparation plan."
+        )
+    return _describe(db, row)
+
+
+@router.get("", response_model=list[AnalysisRunResponse])
+def list_runs(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    rows = (
+        db.query(AnalysisRun)
+        .filter_by(user_id=current_user.id)
+        .order_by(AnalysisRun.updated_at.desc())
+        .limit(20)
+        .all()
+    )
+    return [_describe(db, row) for row in rows]
+
+
+@router.get("/{run_id}", response_model=AnalysisRunResponse)
+def get_run(
+    run_id: UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return _describe(db, _owned_run(db, str(run_id), current_user.id))
+
+
+@router.post("/{run_id}/resume", response_model=AnalysisRunResponse)
+@limiter.limit("30/minute")
+def resume_run(
+    request: Request,
+    run_id: UUID,
+    body: AnalysisResumeRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    run_id_str = str(run_id)
+    row = _owned_run(db, run_id_str, current_user.id)
+    saved = _describe(db, row)
+    if saved.status == "completed" or saved.checkpoint_id != body.checkpoint_id:
+        return saved
+    now, token = datetime.now(UTC), str(uuid4())
+    acquired = db.execute(
+        update(AnalysisRun)
+        .execution_options(synchronize_session=False)
+        .where(
+            AnalysisRun.id == run_id_str,
+            AnalysisRun.user_id == current_user.id,
+            or_(AnalysisRun.lease_until.is_(None), AnalysisRun.lease_until <= now),
+        )
+        .values(
+            status="running",
+            error="",
+            lease_token=token,
+            lease_until=now + timedelta(seconds=LEASE_SECONDS),
+            updated_at=now,
+        )
+    )
+    db.commit()
+    if acquired.rowcount != 1:
+        raise HTTPException(
+            409,
+            "This preparation step is already running. Check saved progress shortly.",
+        )
+    status, error = "ready", ""
+    try:
+        db.expire_all()
+        row = _owned_run(db, run_id_str, current_user.id)
+        saved = _describe(db, row)
+        # A request whose response was lost must not accidentally advance twice.
+        if saved.checkpoint_id == body.checkpoint_id:
+            graph = _graph(db, run_id_str, token)
+            graph.invoke(
+                json.loads(row.inputs) if saved.checkpoint_id is None else None,
+                {"configurable": {"thread_id": run_id_str}},
+            )
+            status = (
+                "completed"
+                if not graph.get_state({"configurable": {"thread_id": run_id_str}}).next
+                else "ready"
+            )
+    except WorkflowLeaseLost as exc:
+        raise HTTPException(
+            409, "This run changed while the step was executing. Reload saved progress."
+        ) from exc
+    except Exception as exc:
+        logger.warning(
+            "Preparation step failed for run %s (%s)", run_id_str, type(exc).__name__
+        )
+        status, error = "failed", type(exc).__name__
+    finally:
+        db.rollback()
+        db.execute(
+            update(AnalysisRun)
+            .execution_options(synchronize_session=False)
+            .where(
+                AnalysisRun.id == run_id_str,
+                AnalysisRun.lease_token == token,
+            )
+            .values(
+                status=status,
+                error=error,
+                lease_token=None,
+                lease_until=None,
+                updated_at=datetime.now(UTC),
+            )
+        )
+        db.commit()
+    db.expire_all()
+    return _describe(db, _owned_run(db, run_id_str, current_user.id))

@@ -6,55 +6,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from app import main
-from app.auth import mailer
 from app.config import Settings, settings
 from app.rag import ingest
-
-
-def _resend(status=200, text=""):
-    resp = MagicMock()
-    resp.status_code = status
-    resp.text = text
-    if status >= 400:
-        resp.raise_for_status.side_effect = RuntimeError(f"HTTP {status}")
-    return resp
-
-
-def test_mailer_logs_the_code_in_development(monkeypatch, caplog):
-    monkeypatch.setattr(settings, "resend_api_key", "")
-    monkeypatch.setattr(settings, "environment", "development")
-    with caplog.at_level(logging.WARNING, logger="app.auth.mailer"):
-        mailer.send_otp_email("a@b.c", "Asha", "123456")
-    assert "123456" in caplog.text
-
-
-def test_mailer_refuses_to_run_unconfigured_in_production(monkeypatch):
-    monkeypatch.setattr(settings, "resend_api_key", "")
-    monkeypatch.setattr(settings, "environment", "production")
-    with pytest.raises(RuntimeError, match="RESEND_API_KEY"):
-        mailer.send_otp_email("a@b.c", "Asha", "123456")
-
-
-def test_mailer_posts_to_resend(monkeypatch):
-    monkeypatch.setattr(settings, "resend_api_key", "key")
-    with patch("app.auth.mailer.httpx.post", return_value=_resend()) as post:
-        mailer.send_otp_email("a@b.c", "Asha", "123456")
-    kwargs = post.call_args.kwargs
-    assert kwargs["headers"]["Authorization"] == "Bearer key"
-    assert kwargs["json"]["to"] == ["a@b.c"]
-    assert "123456" in kwargs["json"]["subject"]
-    assert "Asha" in kwargs["json"]["html"]
-
-
-def test_mailer_logs_and_raises_on_resend_errors(monkeypatch, caplog):
-    monkeypatch.setattr(settings, "resend_api_key", "key")
-    with (
-        patch("app.auth.mailer.httpx.post", return_value=_resend(403, "bad domain")),
-        caplog.at_level(logging.ERROR, logger="app.auth.mailer"),
-        pytest.raises(RuntimeError),
-    ):
-        mailer.send_otp_email("a@b.c", "Asha", "123456")
-    assert "bad domain" in caplog.text
 
 
 def test_ingest_without_a_seed_file(tmp_path, monkeypatch):
@@ -152,7 +105,7 @@ PROD = {
     "environment": "production",
     "google_api_key": "g",
     "groq_api_key": "q",
-    "resend_api_key": "r",
+    "google_client_id": "test.apps.googleusercontent.com",
     "jwt_secret_key": "x" * 40,
     "database_url": "postgresql://u:p@h/db",
     "cookie_secure": True,
@@ -173,7 +126,7 @@ def test_a_complete_production_config_is_accepted():
     [
         ({"google_api_key": ""}, "GOOGLE_API_KEY"),
         ({"groq_api_key": ""}, "GROQ_API_KEY"),
-        ({"resend_api_key": ""}, "RESEND_API_KEY"),
+        ({"google_client_id": ""}, "GOOGLE_CLIENT_ID"),
         ({"jwt_secret_key": "short"}, "JWT_SECRET_KEY"),
         ({"jwt_secret_key": "change-me-in-.env"}, "JWT_SECRET_KEY"),
         ({"database_url": "sqlite:///x.db"}, "PostgreSQL"),
@@ -199,7 +152,19 @@ def test_database_url_prefixes_are_normalised():
         Settings(database_url="postgres://u@h/d").database_url
         == "postgresql+psycopg://u@h/d"
     )
-    assert Settings(database_url="sqlite:///a.db").database_url == "sqlite:///a.db"
+    assert (
+        Settings(database_url="postgresql://u@h/d").database_url
+        == "postgresql+psycopg://u@h/d"
+    )
+
+
+@pytest.mark.parametrize(
+    "database_url",
+    ["", "sqlite:///a.db", "mysql://u@h/d", "invalid", "postgresql://u@h"],
+)
+def test_non_postgresql_and_incomplete_database_urls_are_rejected(database_url):
+    with pytest.raises(ValueError, match="PostgreSQL"):
+        Settings(environment="development", database_url=database_url)
 
 
 def test_derived_settings():

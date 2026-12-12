@@ -34,6 +34,15 @@ describe('api client', () => {
 
   it.each([
     ['history', [], 'get', ['/history']],
+    ['analysisRuns', [], 'get', ['/analysis-runs']],
+    ['getAnalysisRun', ['run-1'], 'get', ['/analysis-runs/run-1']],
+    ['createAnalysisRun', [{ run_id: 'run-1' }], 'post', ['/analysis-runs', { run_id: 'run-1' }]],
+    [
+      'resumeAnalysisRun',
+      ['run-1', 'checkpoint-1'],
+      'post',
+      ['/analysis-runs/run-1/resume', { checkpoint_id: 'checkpoint-1' }],
+    ],
     ['getProfile', [], 'get', ['/profile']],
     ['savedJobs', [], 'get', ['/saved-jobs']],
     ['deleteMyData', [], 'delete', ['/me/data']],
