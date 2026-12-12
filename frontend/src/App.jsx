@@ -13,6 +13,7 @@ import SavedJobs from './components/SavedJobs.jsx'
 import PlacementCalendar from './components/PlacementCalendar.jsx'
 import ServerWakeBanner from './components/ServerWakeBanner.jsx'
 import Landing from './components/Landing.jsx'
+import AdminApp from './admin/AdminApp.jsx'
 import api from './api/client.js'
 import { friendlyError } from './utils/errors.js'
 
@@ -37,6 +38,18 @@ export default function App() {
     )
   } else if (!user) {
     content = hash === '#/signin' ? <LoginPage /> : <Landing />
+  } else if (hash.startsWith('#/admin')) {
+    // The UI gate is cosmetic; every /api/admin route enforces is_admin server-side.
+    content = user.is_admin ? (
+      <AdminApp />
+    ) : (
+      <div className="h-screen flex flex-col items-center justify-center gap-2 text-sm text-muted">
+        <p>You don&apos;t have access to the admin dashboard.</p>
+        <a className="text-cobalt underline" href="#/">
+          Back to Pathwise
+        </a>
+      </div>
+    )
   } else {
     content = <Dashboard key={user.id} user={user} onLogout={logout} />
   }
@@ -68,6 +81,8 @@ function Dashboard({ user, onLogout }) {
   const [skillGap, setSkillGap] = useState(null)
   const [roadmap, setRoadmap] = useState(null)
   const [interviewQuestions, setInterviewQuestions] = useState([])
+  const [interviewAnswers, setInterviewAnswers] = useState([])
+  const [interviewResults, setInterviewResults] = useState([])
   const [error, setError] = useState('')
 
   const [resumeLoading, setResumeLoading] = useState(false)
@@ -120,7 +135,7 @@ function Dashboard({ user, onLogout }) {
     setMatch(null)
     setSkillGap(null)
     setRoadmap(null)
-    setInterviewQuestions([])
+    loadInterviewQuestions([])
     setError('')
     setActiveTab('overview')
     setSavedJobs([])
@@ -189,7 +204,7 @@ function Dashboard({ user, onLogout }) {
     setMatch(p.match || null)
     setSkillGap(p.skill_gap || null)
     setRoadmap(p.roadmap || null)
-    setInterviewQuestions(p.interview_questions || [])
+    loadInterviewQuestions(p.interview_questions || [])
     setActiveTab('match')
   }
 
@@ -246,7 +261,7 @@ function Dashboard({ user, onLogout }) {
     setInterviewLoading(true)
     try {
       const res = await api.generateInterview(role, profile)
-      setInterviewQuestions(res.data.questions)
+      loadInterviewQuestions(res.data.questions)
       // Only attach questions to the saved job if they were generated for that role.
       if (selectedJob && role.trim().toLowerCase() === selectedJob.title.toLowerCase()) {
         saveSnapshot(selectedJob, {
@@ -261,6 +276,13 @@ function Dashboard({ user, onLogout }) {
     } finally {
       setInterviewLoading(false)
     }
+  }
+
+  // New question set => start the answer sheet and scores from scratch.
+  const loadInterviewQuestions = (questions) => {
+    setInterviewQuestions(questions)
+    setInterviewAnswers([])
+    setInterviewResults([])
   }
 
   const handleChat = async (message) => {
@@ -353,6 +375,10 @@ function Dashboard({ user, onLogout }) {
               loading={interviewLoading}
               onGenerate={generateInterview}
               defaultRole={selectedJob?.title}
+              answers={interviewAnswers}
+              setAnswers={setInterviewAnswers}
+              results={interviewResults}
+              setResults={setInterviewResults}
             />
           )}
 
