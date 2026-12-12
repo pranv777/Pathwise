@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session
 
 from app.admin.deps import audit, require_admin
 from app.admin.models import AgentRun, AuditLog
+from app.agents.analysis_checkpoint import delete_analysis_runs
 from app.agents.memory import clear_user
 from app.auth.db import get_db
 from app.auth.models import SavedJob, User, UserHistory
@@ -274,6 +275,7 @@ def delete_student(
             502,
             f"Could not remove the student's indexed documents: {type(exc).__name__}",
         ) from exc
+    delete_analysis_runs(db, u.id)
     db.query(SavedJob).filter(SavedJob.user_id == u.id).delete(
         synchronize_session=False
     )

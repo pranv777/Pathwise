@@ -17,8 +17,6 @@ const NAV_ITEMS = [
     id: 'jobs',
     label: 'Job Search',
     icon: Search,
-    requires: 'profile',
-    hint: 'Upload your resume first',
   },
   { id: 'calendar', label: 'Placement Calendar', icon: CalendarDays },
   { id: 'tracker', label: 'Application Tracker', icon: ClipboardList },
@@ -60,8 +58,8 @@ function Avatar({ user }) {
 
 export default function Sidebar({ active, onChange, user, onLogout, ready = {} }) {
   return (
-    <aside className="w-60 shrink-0 border-r border-hairline bg-panel flex flex-col">
-      <div className="px-5 py-6 border-b border-hairline border-t-[3px] border-t-cobalt">
+    <aside className="w-full md:w-60 shrink-0 border-b md:border-b-0 md:border-r border-hairline bg-panel flex flex-col">
+      <div className="px-5 py-3 md:py-6 border-b border-hairline border-t-[3px] border-t-cobalt">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-md bg-ink flex items-center justify-center">
             <span className="text-white font-display font-semibold text-sm">W</span>
@@ -71,7 +69,10 @@ export default function Sidebar({ active, onChange, user, onLogout, ready = {} }
         <p className="eyebrow mt-2">Placement &amp; Career Assistant</p>
       </div>
 
-      <nav className="flex-1 px-3 py-4 space-y-0.5">
+      <nav
+        aria-label="Main navigation"
+        className="flex md:block overflow-x-auto md:flex-1 px-3 py-2 md:py-4 md:space-y-0.5"
+      >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon
           const isActive = active === item.id
@@ -81,8 +82,9 @@ export default function Sidebar({ active, onChange, user, onLogout, ready = {} }
               key={item.id}
               onClick={() => !locked && onChange(item.id)}
               disabled={locked}
+              aria-current={isActive ? 'page' : undefined}
               title={locked ? item.hint : undefined}
-              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium transition-colors
+              className={`shrink-0 md:w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium transition-colors
                 ${
                   locked
                     ? 'text-muted/50 cursor-not-allowed'
@@ -108,7 +110,7 @@ export default function Sidebar({ active, onChange, user, onLogout, ready = {} }
         </a>
       )}
 
-      <div className="px-4 py-4 border-t border-hairline flex items-center gap-2.5">
+      <div className="px-4 py-2 md:py-4 border-t border-hairline flex items-center gap-2.5">
         <Avatar user={user} />
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium truncate leading-tight">{user.name}</p>

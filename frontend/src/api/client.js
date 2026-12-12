@@ -51,13 +51,19 @@ client.interceptors.response.use(
 )
 
 export const api = {
+  analysisRuns: () => client.get('/analysis-runs'),
+  getAnalysisRun: (/** @type {string} */ id) => client.get(`/analysis-runs/${id}`),
+  createAnalysisRun: (/** @type {any} */ inputs) => client.post('/analysis-runs', inputs),
+  resumeAnalysisRun: (/** @type {string} */ id, /** @type {string | null} */ checkpoint_id) =>
+    client.post(`/analysis-runs/${id}/resume`, { checkpoint_id }),
   history: () => client.get('/history'),
   saveHistory: (/** @type {any} */ snapshot) => client.post('/history/snapshot', snapshot),
 
   getProfile: () => client.get('/profile'),
   saveProfile: (/** @type {any} */ profile) => client.put('/profile', profile),
   deleteMyData: () => client.delete('/me/data'),
-  deleteAccount: (/** @type {string} */ password) => client.delete('/me', { data: { password } }),
+  deleteAccount: (/** @type {string} */ credential) =>
+    client.delete('/me', { data: { credential } }),
 
   uploadResume: (/** @type {string | Blob} */ file) => {
     const form = new FormData()

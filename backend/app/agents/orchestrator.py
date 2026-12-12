@@ -108,6 +108,7 @@ async def _route_and_run(
     profile: StudentProfile | None,
     user_id: int,
     history: list[BaseMessage],
+    jobs_out: list[JobListing] | None = None,
 ) -> str:
     router_messages = [
         SystemMessage(content=ROUTER_SYSTEM_PROMPT),
@@ -124,6 +125,8 @@ async def _route_and_run(
         except MCPToolError as exc:
             return f"I couldn't reach the job search tool right now: {exc}"
         jobs = result.get("jobs", [])
+        if jobs_out is not None:
+            jobs_out.extend(JobListing.model_validate(job) for job in jobs)
         if not jobs:
             return "I couldn't find matching openings right now."
         listing = "\n".join(
@@ -185,8 +188,9 @@ async def run_chat_orchestrator(
     profile: StudentProfile | None,
     user_id: int,
     session_id: str = "default",
+    jobs_out: list[JobListing] | None = None,
 ) -> str:
     history = get_messages(user_id, session_id)
-    reply = await _route_and_run(message, profile, user_id, history)
+    reply = await _route_and_run(message, profile, user_id, history, jobs_out)
     add_turn(user_id, session_id, message, reply)
     return reply

@@ -5,6 +5,8 @@ from typing import Literal, Self
 
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -37,17 +39,14 @@ class Settings(BaseSettings):
     llm_max_attempts: int = 2
 
     # --- Auth ---
-    otp_expire_minutes: int = 10
-    resend_api_key: str = ""
-    mail_from: str = "Pathwise <onboarding@resend.dev>"
-    mail_from_name: str = "Pathwise"
+    google_client_id: str = ""
     jwt_secret_key: str = "change-me-in-.env"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 1440
     cookie_secure: bool = False
     cookie_samesite: Literal["lax", "strict", "none"] = "lax"
     max_upload_mb: int = 5
-    database_url: str = f"sqlite:///{BASE_DIR / 'data' / 'app.db'}"
+    database_url: str = ""
 
     cors_origins: str = "http://localhost:5173"
 
@@ -65,7 +64,16 @@ class Settings(BaseSettings):
         # Neon/Render hand out postgres:// or postgresql://; SQLAlchemy needs the driver.
         for prefix in ("postgres://", "postgresql://"):
             if v.startswith(prefix):
-                return "postgresql+psycopg://" + v[len(prefix) :]
+                v = "postgresql+psycopg://" + v[len(prefix) :]
+                break
+        try:
+            url = make_url(v)
+        except ArgumentError as exc:
+            raise ValueError("DATABASE_URL must be a valid PostgreSQL URL") from exc
+        if url.drivername != "postgresql+psycopg" or not url.database:
+            raise ValueError(
+                "DATABASE_URL must use PostgreSQL with psycopg and specify a database"
+            )
         return v
 
     @model_validator(mode="after")
@@ -77,12 +85,10 @@ class Settings(BaseSettings):
             problems.append("GOOGLE_API_KEY is required")
         if self.llm_provider == "groq" and not self.groq_api_key:
             problems.append("GROQ_API_KEY is required when LLM_PROVIDER=groq")
-        if not self.resend_api_key:
-            problems.append("RESEND_API_KEY is required (OTP emails)")
+        if not self.google_client_id:
+            problems.append("GOOGLE_CLIENT_ID is required (Google sign-in)")
         if self.jwt_secret_key == "change-me-in-.env" or len(self.jwt_secret_key) < 32:
             problems.append("JWT_SECRET_KEY must be a random string of 32+ characters")
-        if self.database_url.startswith("sqlite"):
-            problems.append("DATABASE_URL must point to PostgreSQL in production")
         if not self.cookie_secure:
             problems.append("COOKIE_SECURE must be true in production")
         if any("localhost" in o for o in self.cors_origin_list):

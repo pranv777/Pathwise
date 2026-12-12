@@ -93,7 +93,7 @@ export default function PlacementCalendar({ savedIds, onToggleSave }) {
         </p>
       </div>
 
-      <form onSubmit={submit} className="panel p-4 grid grid-cols-2 gap-3">
+      <form onSubmit={submit} className="panel p-4 grid sm:grid-cols-2 gap-3">
         <label className="text-xs text-muted space-y-1">
           Type
           <select
@@ -142,7 +142,7 @@ export default function PlacementCalendar({ savedIds, onToggleSave }) {
             className="w-full text-sm px-3 py-2 rounded-md border border-hairline outline-none focus:border-cobalt"
           />
         </label>
-        <div className="col-span-2 flex flex-wrap items-center gap-4">
+        <div className="sm:col-span-2 flex flex-wrap items-center gap-4">
           <button type="submit" className="btn-primary">
             Apply filters
           </button>

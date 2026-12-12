@@ -61,9 +61,7 @@ def test_cannot_manage_admins_as_students(client, admin):
 
 
 def test_csv_neutralises_formulas(client, admin, db_session):
-    db_session.add(
-        User(email="x@example.com", name="=HYPERLINK(1)", password_hash=None)
-    )
+    db_session.add(User(email="x@example.com", name="=HYPERLINK(1)", google_id=None))
     db_session.commit()
     r = client.get("/api/admin/students/export.csv")
     assert r.status_code == 200

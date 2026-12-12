@@ -17,7 +17,6 @@ if config.config_file_name is not None:
 # '%' must be doubled because ConfigParser interpolates values.
 config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
 target_metadata = Base.metadata
-IS_SQLITE = settings.database_url.startswith("sqlite")
 
 
 def run_migrations_offline() -> None:
@@ -26,7 +25,6 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
-        render_as_batch=IS_SQLITE,
         compare_type=True,
     )
     with context.begin_transaction():
@@ -43,7 +41,6 @@ def run_migrations_online() -> None:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
-            render_as_batch=IS_SQLITE,
             compare_type=True,
         )
         with context.begin_transaction():

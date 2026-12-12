@@ -12,6 +12,19 @@ concurrency:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: pathwise
+          POSTGRES_PASSWORD: pathwise
+          POSTGRES_DB: pathwise
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pathwise"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://pathwise:pathwise@localhost:5432/pathwise
     defaults:
       run:
         working-directory: backend

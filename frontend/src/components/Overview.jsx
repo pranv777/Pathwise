@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Loader2, Send, Target, ListChecks, BookOpen, MessageSquare, Sparkles } from 'lucide-react'
 import ResumeUpload from './ResumeUpload.jsx'
 import { friendlyError } from '../utils/errors.js'
@@ -23,22 +23,53 @@ export default function Overview({
   interviewQuestions,
   onChat,
   onNavigate,
+  chatStorageKey = '',
+  savedIds = new Set(),
+  onSelectJob,
+  onToggleSave,
 }) {
   const { logout } = useAuth()
   const [chatInput, setChatInput] = useState('')
-  const [chatLog, setChatLog] = useState([])
+  const [chatLog, setChatLog] = useState(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(chatStorageKey) || '[]')
+      return Array.isArray(saved)
+        ? saved
+            .filter((m) => ['user', 'assistant'].includes(m.role) && typeof m.text === 'string')
+            .slice(-50)
+        : []
+    } catch {
+      return []
+    }
+  })
   const [chatLoading, setChatLoading] = useState(false)
+
+  useEffect(() => {
+    if (!chatStorageKey) return
+    try {
+      sessionStorage.setItem(chatStorageKey, JSON.stringify(chatLog.slice(-50)))
+    } catch {
+      // Chat remains available when browser storage is full or disabled.
+    }
+  }, [chatLog, chatStorageKey])
 
   const submitChat = async (e) => {
     e.preventDefault()
-    if (!chatInput.trim()) return
+    if (!chatInput.trim() || chatLoading) return
     const message = chatInput
     setChatLog((log) => [...log, { role: 'user', text: message }])
     setChatInput('')
     setChatLoading(true)
     try {
       const reply = await onChat(message)
-      setChatLog((log) => [...log, { role: 'assistant', text: reply }])
+      setChatLog((log) => [
+        ...log,
+        {
+          role: 'assistant',
+          text: typeof reply === 'string' ? reply : reply.reply,
+          jobs: typeof reply === 'string' ? [] : reply.jobs,
+        },
+      ])
     } catch (err) {
       setChatLog((log) => [...log, { role: 'assistant', text: friendlyError(err) }])
     } finally {
@@ -69,7 +100,7 @@ export default function Overview({
       </div>
 
       {hasResults && (
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <StatCard
             icon={Target}
             label="Match score"
@@ -136,6 +167,23 @@ export default function Overview({
                 }
               >
                 {m.role === 'user' ? m.text : <ReactMarkdown>{m.text}</ReactMarkdown>}
+                {Array.isArray(m.jobs) &&
+                  m.jobs.map((job) => (
+                    <div key={job.id} className="border-t border-hairline mt-3 pt-3">
+                      <p className="font-medium">
+                        {job.title} · {job.company}
+                      </p>
+                      <p className="text-xs text-muted">{job.location}</p>
+                      <div className="flex flex-wrap gap-3 mt-2">
+                        <button className="btn-secondary" onClick={() => onSelectJob(job)}>
+                          Analyze this job
+                        </button>
+                        <button className="btn-secondary" onClick={() => onToggleSave(job)}>
+                          {savedIds.has(job.id) ? 'Unsave job' : 'Save job'}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
               </div>
             ))}
             {chatLoading && (
@@ -150,9 +198,14 @@ export default function Overview({
               onChange={(e) => setChatInput(e.target.value)}
               maxLength={2000}
               placeholder="Ask a question…"
-              className="flex-1 text-sm px-3 py-2.5 rounded-md border border-hairline focus:border-cobalt outline-none"
+              className="flex-1 min-w-0 text-sm px-3 py-2.5 rounded-md border border-hairline focus:border-cobalt outline-none"
             />
-            <button type="submit" className="btn-secondary" disabled={chatLoading}>
+            <button
+              type="submit"
+              aria-label="Send message"
+              className="btn-secondary"
+              disabled={chatLoading}
+            >
               <Send size={15} />
             </button>
           </form>

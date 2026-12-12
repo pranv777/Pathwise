@@ -2,6 +2,14 @@ import { Loader2, BookOpen } from 'lucide-react'
 import { PanelSkeleton } from './Skeleton.jsx'
 
 export default function LearningRoadmap({ skillGap, roadmap, loading, onGenerate }) {
+  if (skillGap && skillGap.missing_skills.length === 0) {
+    return (
+      <div className="space-y-3">
+        <h2 className="font-display text-xl font-semibold">Learning Roadmap</h2>
+        <p>No skill gaps identified for this role. You’re ready to practice interview questions.</p>
+      </div>
+    )
+  }
   if (!skillGap || skillGap.missing_skills.length === 0) {
     return (
       <div className="space-y-6">
@@ -18,7 +26,7 @@ export default function LearningRoadmap({ skillGap, roadmap, loading, onGenerate
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap gap-3 items-start justify-between">
         <div>
           <h2 className="font-display text-xl font-semibold">Learning Roadmap</h2>
           <p className="text-sm text-muted mt-1">

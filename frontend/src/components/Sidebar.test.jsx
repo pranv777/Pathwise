@@ -21,6 +21,7 @@ describe('Sidebar', () => {
     const { onChange } = setup()
     for (const [label, id] of [
       ['Overview', 'overview'],
+      ['Job Search', 'jobs'],
       ['Placement Calendar', 'calendar'],
       ['Application Tracker', 'tracker'],
       ['History', 'history'],
@@ -32,8 +33,7 @@ describe('Sidebar', () => {
 
   it('locks tabs until their prerequisite is ready, with a hint', () => {
     setup()
-    expect(tab('Job Search')).toBeDisabled()
-    expect(tab('Job Search')).toHaveAttribute('title', 'Upload your resume first')
+    expect(tab('Job Search')).toBeEnabled()
     expect(tab('Interview Prep')).toBeDisabled()
     expect(tab('Match & Skill Gap')).toBeDisabled()
     expect(tab('Match & Skill Gap')).toHaveAttribute('title', 'Select a job first')
@@ -43,7 +43,7 @@ describe('Sidebar', () => {
 
   it('does not navigate when a locked tab is clicked', async () => {
     const { onChange } = setup()
-    await userEvent.click(tab('Job Search'))
+    await userEvent.click(tab('Interview Prep'))
     expect(onChange).not.toHaveBeenCalled()
   })
 

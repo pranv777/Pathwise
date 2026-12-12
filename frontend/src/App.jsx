@@ -84,6 +84,13 @@ function Dashboard({ user, onLogout }) {
   const [interviewAnswers, setInterviewAnswers] = useState([])
   const [interviewResults, setInterviewResults] = useState([])
   const [error, setError] = useState('')
+  const [chatVersion, setChatVersion] = useState(0)
+  const [analysisStage, setAnalysisStage] = useState('')
+  const [analysisFailed, setAnalysisFailed] = useState(false)
+  const analysisRun = useRef(0)
+  const [workflow, setWorkflow] = useState(null)
+  const [savedRun, setSavedRun] = useState(null)
+  const workflowRequest = useRef(null)
 
   const [resumeLoading, setResumeLoading] = useState(false)
   const [jobSearchLoading, setJobSearchLoading] = useState(false)
@@ -108,6 +115,21 @@ function Dashboard({ user, onLogout }) {
       .catch(() => {})
   }, [])
 
+  useEffect(() => {
+    let cancelled = false
+    const initialRun = analysisRun.current
+    api
+      .analysisRuns()
+      .then((res) => {
+        if (!cancelled && analysisRun.current === initialRun)
+          setSavedRun(res.data.find((run) => run.status !== 'completed') || null)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   const savedIds = new Set(savedJobs.map((s) => s.job.id))
 
   const changeTab = (tab) => {
@@ -118,11 +140,13 @@ function Dashboard({ user, onLogout }) {
   const handleResumeUpload = async (file) => {
     const res = await api.uploadResume(file) // backend also saves the profile
     setProfile(res.data.profile)
+    invalidateAnalysis()
   }
 
   // Called when the user adds/removes skills in the profile editor.
   const handleProfileChange = (next) => {
     setProfile(next)
+    invalidateAnalysis()
     api.saveProfile(next).catch(() => setError('Could not save your profile changes.'))
   }
 
@@ -139,6 +163,10 @@ function Dashboard({ user, onLogout }) {
     setError('')
     setActiveTab('overview')
     setSavedJobs([])
+    setSavedRun(null)
+    invalidateAnalysis()
+    sessionStorage.removeItem(`pathwise-chat-${user.id}`)
+    setChatVersion((version) => version + 1)
   }
 
   const handleJobSearch = async (query, location, jobType) => {
@@ -156,10 +184,21 @@ function Dashboard({ user, onLogout }) {
 
   const handleSelectJob = (job) => {
     setSelectedJob(job)
+    invalidateAnalysis()
+    setActiveTab(profile ? 'match' : 'overview')
+    if (!profile) setError('Upload your resume to analyze the selected job.')
+  }
+
+  const invalidateAnalysis = () => {
+    analysisRun.current += 1
     setMatch(null)
     setSkillGap(null)
     setRoadmap(null)
-    setActiveTab('match')
+    setAnalysisStage('')
+    setAnalysisFailed(false)
+    setMatchLoading(false)
+    setWorkflow(null)
+    workflowRequest.current = null
   }
 
   const handleToggleSave = async (job) => {
@@ -199,6 +238,7 @@ function Dashboard({ user, onLogout }) {
   }
 
   const restoreRun = (p) => {
+    invalidateAnalysis()
     setSelectedJob(p.job || null)
     setJobs(p.job ? [p.job] : [])
     setMatch(p.match || null)
@@ -213,26 +253,79 @@ function Dashboard({ user, onLogout }) {
     api.saveHistory({ job, ...parts }).catch(() => {})
   }
 
-  const runMatchAndGap = async () => {
-    if (!profile || !selectedJob) {
+  const applyWorkflow = (run) => {
+    setWorkflow(run)
+    setMatch(run.match)
+    setSkillGap(run.skill_gap)
+    setRoadmap(run.roadmap)
+    loadInterviewQuestions(run.interview_questions || [])
+    setAnalysisFailed(run.status === 'failed')
+    const stages = {
+      job_analysis: 'Comparing your resume with this job…',
+      skill_gaps: 'Identifying and prioritizing skill gaps…',
+      learning: 'Building your learning roadmap…',
+      interview: 'Preparing interview questions…',
+    }
+    setAnalysisStage(
+      run.status === 'completed'
+        ? 'Preparation plan saved'
+        : `${run.completed_steps.length} of 4 stages saved. ${stages[run.next_step]}`,
+    )
+  }
+
+  const restoreWorkflow = (run) => {
+    invalidateAnalysis()
+    setSelectedJob(run.job)
+    setJobs([run.job])
+    applyWorkflow(run)
+    setActiveTab('match')
+  }
+
+  const runPreparationPlan = async (resume = false) => {
+    if (!resume && (!profile || !selectedJob)) {
       setError('Upload your resume on the Overview tab before running an analysis.')
       return
     }
     setError('')
+    const run = ++analysisRun.current
+    const current = () => run === analysisRun.current
+    setAnalysisFailed(false)
+    if (!resume) {
+      setMatch(null)
+      setSkillGap(null)
+      setRoadmap(null)
+      loadInterviewQuestions([])
+      setWorkflow(null)
+      workflowRequest.current = { run_id: crypto.randomUUID(), profile, job: selectedJob }
+    }
     setMatchLoading(true)
     try {
-      const matchRes = await api.matchScore(profile, selectedJob)
-      setMatch(matchRes.data)
-      const gapRes = await api.skillGap(profile, selectedJob)
-      setSkillGap(gapRes.data)
-      saveSnapshot(selectedJob, {
-        match: matchRes.data,
-        skill_gap: gapRes.data,
-      })
+      let saved =
+        resume && workflow
+          ? (await api.getAnalysisRun(workflow.id)).data
+          : (await api.createAnalysisRun(workflowRequest.current)).data
+      if (!current()) return
+      applyWorkflow(saved)
+      for (let step = 0; step < 4 && saved.status !== 'completed'; step += 1) {
+        if (saved.status === 'running') {
+          setError('This step is still running. Resume shortly to check saved progress.')
+          return
+        }
+        const res = await api.resumeAnalysisRun(saved.id, saved.checkpoint_id)
+        if (!current()) return
+        saved = res.data
+        applyWorkflow(saved)
+        if (saved.status === 'failed') {
+          setError(saved.error)
+          return
+        }
+      }
     } catch (err) {
-      setError(friendlyError(err, 'Analysis failed.'))
+      if (!current()) return
+      setAnalysisFailed(true)
+      setError(friendlyError(err, 'The workflow paused. Resume to recover saved progress.'))
     } finally {
-      setMatchLoading(false)
+      if (current()) setMatchLoading(false)
     }
   }
 
@@ -287,19 +380,31 @@ function Dashboard({ user, onLogout }) {
 
   const handleChat = async (message) => {
     const res = await api.chat(message, profile, sessionIdRef.current)
-    return res.data.reply
+    return res.data
   }
 
   // Which sidebar tabs are usable yet, and what to suggest after each stage.
   const ready = { profile: !!profile, job: !!selectedJob, match: !!skillGap }
   const nextStep = {
-    overview: ready.profile && { done: 'Resume ready', next: 'Search jobs', to: 'jobs' },
-    match: ready.match && { done: 'Analysis complete', next: 'Build my roadmap', to: 'learning' },
+    overview: ready.profile && {
+      done: 'Resume ready',
+      next: selectedJob ? 'Analyze selected job' : 'Search jobs',
+      to: selectedJob ? 'match' : 'jobs',
+    },
+    match: ready.match && {
+      done: 'Analysis complete',
+      next: skillGap.missing_skills.length
+        ? roadmap
+          ? 'View my roadmap'
+          : 'Build my roadmap'
+        : 'Practice interview',
+      to: skillGap.missing_skills.length ? 'learning' : 'interview',
+    },
     learning: roadmap && { done: 'Roadmap ready', next: 'Practice interview', to: 'interview' },
   }[activeTab]
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex flex-col md:flex-row h-dvh overflow-hidden">
       <Sidebar
         active={activeTab}
         onChange={changeTab}
@@ -308,8 +413,26 @@ function Dashboard({ user, onLogout }) {
         ready={ready}
       />
 
-      <main className="flex-1 overflow-y-auto">
-        <div className="max-w-3xl mx-auto px-8 py-10">
+      <main className="flex-1 min-h-0 min-w-0 overflow-y-auto">
+        <div className="max-w-3xl mx-auto px-4 py-6 sm:px-8 sm:py-10">
+          <p className="text-xs text-muted mb-4" role="status">
+            {profile
+              ? selectedJob
+                ? `Preparing for ${selectedJob.title} at ${selectedJob.company}`
+                : 'Resume ready · Choose a job to personalize your preparation'
+              : 'Browse jobs or upload your resume to get personalized guidance'}
+          </p>
+          {savedRun && savedRun.id !== workflow?.id && (
+            <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm">
+                Saved preparation plan for {savedRun.job.title} · {savedRun.completed_steps.length}{' '}
+                of 4 stages complete
+              </p>
+              <button className="btn-secondary" onClick={() => restoreWorkflow(savedRun)}>
+                Open saved plan
+              </button>
+            </div>
+          )}
           {error && (
             <div
               role="alert"
@@ -319,8 +442,13 @@ function Dashboard({ user, onLogout }) {
             </div>
           )}
 
-          {activeTab === 'overview' && (
+          <div hidden={activeTab !== 'overview'}>
             <Overview
+              key={chatVersion}
+              chatStorageKey={`pathwise-chat-${user.id}`}
+              savedIds={savedIds}
+              onSelectJob={handleSelectJob}
+              onToggleSave={handleToggleSave}
               profile={profile}
               onResumeUploaded={handleResumeUpload}
               onResumeError={setError}
@@ -335,7 +463,7 @@ function Dashboard({ user, onLogout }) {
               onChat={handleChat}
               onNavigate={changeTab}
             />
-          )}
+          </div>
 
           {activeTab === 'jobs' && (
             <JobSearch
@@ -356,7 +484,20 @@ function Dashboard({ user, onLogout }) {
               match={match}
               skillGap={skillGap}
               loading={matchLoading}
-              onAnalyze={runMatchAndGap}
+              onAnalyze={() =>
+                runPreparationPlan(Boolean(workflow && workflow.status !== 'completed'))
+              }
+              onRetry={() => runPreparationPlan(true)}
+              actionLabel={
+                analysisFailed || (workflow && workflow.status !== 'completed')
+                  ? 'Resume preparation plan'
+                  : workflow
+                    ? 'New preparation plan'
+                    : 'Run analysis & preparation'
+              }
+              workflow={workflow}
+              analysisStage={analysisStage}
+              analysisFailed={analysisFailed}
             />
           )}
 
@@ -364,7 +505,7 @@ function Dashboard({ user, onLogout }) {
             <LearningRoadmap
               skillGap={skillGap}
               roadmap={roadmap}
-              loading={roadmapLoading}
+              loading={roadmapLoading || matchLoading}
               onGenerate={generateRoadmap}
             />
           )}
@@ -372,7 +513,7 @@ function Dashboard({ user, onLogout }) {
           {activeTab === 'interview' && (
             <InterviewPrep
               questions={interviewQuestions}
-              loading={interviewLoading}
+              loading={interviewLoading || matchLoading}
               onGenerate={generateInterview}
               defaultRole={selectedJob?.title}
               answers={interviewAnswers}
@@ -382,7 +523,9 @@ function Dashboard({ user, onLogout }) {
             />
           )}
 
-          {activeTab === 'history' && <HistoryPanel onRestore={restoreRun} />}
+          {activeTab === 'history' && (
+            <HistoryPanel onRestore={restoreRun} onRestoreWorkflow={restoreWorkflow} />
+          )}
 
           {activeTab === 'calendar' && (
             <PlacementCalendar savedIds={savedIds} onToggleSave={handleToggleSave} />

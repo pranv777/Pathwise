@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Literal
 
 from sqlalchemy import (
     Boolean,
     DateTime,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -27,7 +29,8 @@ class User(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     email: Mapped[str] = mapped_column(String, unique=True, index=True)
     name: Mapped[str] = mapped_column(String)
-    password_hash: Mapped[str | None] = mapped_column(String, nullable=True)
+    google_id: Mapped[str | None] = mapped_column(String(255), unique=True, index=True)
+    picture: Mapped[str | None] = mapped_column(String, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow
     )
@@ -88,16 +91,49 @@ class SavedJob(Base):
     )
 
 
-class EmailOTP(Base):
-    """A signup waiting for its email to be verified. The account does not exist yet."""
+class AnalysisRun(Base):
+    __tablename__ = "analysis_runs"
 
-    __tablename__ = "email_otps"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    inputs: Mapped[str] = mapped_column(Text)
+    status: Mapped[Literal["ready", "running", "failed", "completed"]] = mapped_column(
+        String(20), default="ready"
+    )
+    error: Mapped[str] = mapped_column(Text, default="")
+    lease_token: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow
+    )
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    email: Mapped[str] = mapped_column(String, unique=True, index=True)
-    name: Mapped[str] = mapped_column(String)
-    password_hash: Mapped[str] = mapped_column(String)
-    code_hash: Mapped[str] = mapped_column(String)
-    attempts: Mapped[int] = mapped_column(Integer, default=0)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    last_sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+class AnalysisCheckpoint(Base):
+    __tablename__ = "analysis_checkpoints"
+
+    run_id: Mapped[str] = mapped_column(
+        ForeignKey("analysis_runs.id"), primary_key=True
+    )
+    checkpoint_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    parent_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    value_type: Mapped[str] = mapped_column(String(20))
+    value: Mapped[bytes] = mapped_column(LargeBinary)
+    metadata_type: Mapped[str] = mapped_column(String(20))
+    metadata_value: Mapped[bytes] = mapped_column(LargeBinary)
+
+
+class AnalysisWrite(Base):
+    __tablename__ = "analysis_writes"
+
+    run_id: Mapped[str] = mapped_column(
+        ForeignKey("analysis_runs.id"), primary_key=True
+    )
+    checkpoint_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    task_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    channel: Mapped[str] = mapped_column(Text)
+    value_type: Mapped[str] = mapped_column(String(20))
+    value: Mapped[bytes] = mapped_column(LargeBinary)

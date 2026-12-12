@@ -8,7 +8,13 @@ function ScoreRing({ score }) {
   const color = score >= 70 ? '#15803D' : score >= 40 ? '#B45309' : '#B42318'
 
   return (
-    <svg width="120" height="120" viewBox="0 0 120 120">
+    <svg
+      role="img"
+      aria-label={`Match score ${score} out of 100`}
+      width="120"
+      height="120"
+      viewBox="0 0 120 120"
+    >
       <circle cx="60" cy="60" r={radius} fill="none" stroke="#E3E5E0" strokeWidth="10" />
       <circle
         cx="60"
@@ -43,6 +49,11 @@ export default function MatchScore({
   skillGap = null,
   loading = false,
   onAnalyze,
+  onRetry = onAnalyze,
+  analysisStage = '',
+  analysisFailed = false,
+  actionLabel = '',
+  workflow = null,
 }) {
   if (!job) {
     return (
@@ -60,18 +71,68 @@ export default function MatchScore({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap gap-3 items-start justify-between">
         <div>
           <h2 className="font-display text-xl font-semibold">Match &amp; Skill Gap</h2>
           <p className="text-sm text-muted mt-1">
             {job.title} · {job.company}
           </p>
         </div>
-        <button onClick={onAnalyze} className="btn-primary" disabled={loading}>
+        <button
+          onClick={analysisFailed ? onRetry : onAnalyze}
+          className="btn-primary"
+          disabled={loading}
+        >
           {loading ? <Loader2 size={16} className="animate-spin" /> : null}
-          {match ? 'Re-analyze' : 'Run analysis'}
+          {actionLabel ||
+            (analysisFailed
+              ? match
+                ? 'Retry skill-gap analysis'
+                : 'Retry match analysis'
+              : match
+                ? 'Re-analyze'
+                : 'Run analysis')}
         </button>
       </div>
+      <p className="text-sm text-muted">
+        Analyze this job, identify skill gaps, and build a learning roadmap and interview questions.
+        Each stage is saved for this resume and job.
+      </p>
+      {workflow && (
+        <ol
+          aria-label="Preparation progress"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"
+        >
+          {[
+            ['job_analysis', 'Job analysis'],
+            ['skill_gaps', 'Skill gaps'],
+            ['learning', 'Learning roadmap'],
+            ['interview', 'Interview questions'],
+          ].map(([step, label]) => (
+            <li
+              key={step}
+              className="panel p-3"
+              aria-current={workflow.next_step === step ? 'step' : undefined}
+            >
+              {label}
+              <span className="block mt-1 text-muted">
+                {workflow.completed_steps.includes(step)
+                  ? 'Saved'
+                  : workflow.next_step === step
+                    ? analysisFailed
+                      ? 'Needs retry'
+                      : 'Next stage'
+                    : 'Pending'}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {analysisStage && (
+        <p role="status" className="text-sm text-muted">
+          {analysisStage}
+        </p>
+      )}
 
       {loading && !match && (
         <PanelSkeleton
@@ -80,7 +141,7 @@ export default function MatchScore({
         />
       )}
       {match && (
-        <div className="panel p-6 flex items-center gap-8">
+        <div className="panel p-6 flex flex-col sm:flex-row items-center gap-8">
           <ScoreRing score={match.match_score} />
           <div className="flex-1">
             <p className="eyebrow mb-2">Job Matching Agent</p>
@@ -90,7 +151,7 @@ export default function MatchScore({
       )}
 
       {match && (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid sm:grid-cols-2 gap-4">
           <div className="panel p-5">
             <p className="eyebrow mb-3 flex items-center gap-1.5">
               <CheckCircle2 size={13} className="text-signal-green" /> Matched skills

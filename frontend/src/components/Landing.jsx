@@ -523,8 +523,8 @@ function About() {
             <div>
               <h3 className="font-display font-semibold">Your data stays yours</h3>
               <p className="text-sm text-muted leading-relaxed mt-1">
-                Accounts are verified with a one-time email code, your resume data is private to
-                your account, and one click deletes your resume data and history.
+                Accounts use Google sign-in, your resume data is private to your account, and one
+                click deletes your resume data and history.
               </p>
             </div>
           </div>

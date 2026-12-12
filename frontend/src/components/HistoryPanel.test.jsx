@@ -2,7 +2,9 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('../api/client.js', () => ({ default: { history: vi.fn() } }))
+vi.mock('../api/client.js', () => ({
+  default: { history: vi.fn(), analysisRuns: vi.fn().mockResolvedValue({ data: [] }) },
+}))
 
 import api from '../api/client.js'
 import HistoryPanel from './HistoryPanel.jsx'
