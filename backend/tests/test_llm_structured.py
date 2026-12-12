@@ -10,7 +10,12 @@ from app.config import settings
 from app.models.llm_outputs import JobMatchOut
 from app.utils import llm, structured
 
-GOOD = {"match_score": 70, "matched_skills": [], "missing_skills": [], "rationale": "ok"}
+GOOD = {
+    "match_score": 70,
+    "matched_skills": [],
+    "missing_skills": [],
+    "rationale": "ok",
+}
 
 
 @pytest.fixture(autouse=True)
@@ -63,7 +68,9 @@ def test_groq_model_is_built_with_the_configured_options(monkeypatch):
 def test_gemini_model_is_built_with_the_configured_options(monkeypatch):
     monkeypatch.setattr(settings, "llm_provider", "gemini")
     monkeypatch.setattr(settings, "google_api_key", "k")
-    fake, created = _fake_module(monkeypatch, "langchain_google_genai", "ChatGoogleGenerativeAI")
+    fake, created = _fake_module(
+        monkeypatch, "langchain_google_genai", "ChatGoogleGenerativeAI"
+    )
     assert isinstance(llm._build_llm(0.2), fake)
     assert created[0]["model"] == settings.gemini_model
 
@@ -78,7 +85,9 @@ def test_get_llm_builds_once_per_temperature(monkeypatch):
 
 
 def test_response_text_joins_content_blocks():
-    msg = SimpleNamespace(content=["a", {"type": "text", "text": "b"}, {"type": "image"}, 5])
+    msg = SimpleNamespace(
+        content=["a", {"type": "text", "text": "b"}, {"type": "image"}, 5]
+    )
     assert llm.response_text(cast(Any, msg)) == "ab"
     assert llm.response_text(cast(Any, SimpleNamespace(content="plain"))) == "plain"
 

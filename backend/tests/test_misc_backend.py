@@ -195,7 +195,10 @@ def test_development_config_is_lenient():
 
 
 def test_database_url_prefixes_are_normalised():
-    assert Settings(database_url="postgres://u@h/d").database_url == "postgresql+psycopg://u@h/d"
+    assert (
+        Settings(database_url="postgres://u@h/d").database_url
+        == "postgresql+psycopg://u@h/d"
+    )
     assert Settings(database_url="sqlite:///a.db").database_url == "sqlite:///a.db"
 
 

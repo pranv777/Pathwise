@@ -28,14 +28,26 @@ def _write_drives(path, items):
 
 def _saved_job(user, status="saved", job_id="j1"):
     return SavedJob(
-        user_id=user.id, job_id=job_id, title="Intern", company="Acme",
-        location="", description="", url="", source="local", status=status, notes="",
+        user_id=user.id,
+        job_id=job_id,
+        title="Intern",
+        company="Acme",
+        location="",
+        description="",
+        url="",
+        source="local",
+        status=status,
+        notes="",
     )
 
 
 DRIVE = {
-    "company": "Acme", "role": "Engineer", "type": "full-time",
-    "date": "2999-01-01", "branches": ["CSE"], "min_cgpa": 7,
+    "company": "Acme",
+    "role": "Engineer",
+    "type": "full-time",
+    "date": "2999-01-01",
+    "branches": ["CSE"],
+    "min_cgpa": 7,
 }
 
 
@@ -45,9 +57,14 @@ DRIVE = {
 @pytest.mark.parametrize(
     "path",
     [
-        "/api/admin/overview", "/api/admin/students", "/api/admin/drives",
-        "/api/admin/agents", "/api/admin/runs", "/api/admin/kb",
-        "/api/admin/mcp", "/api/admin/audit",
+        "/api/admin/overview",
+        "/api/admin/students",
+        "/api/admin/drives",
+        "/api/admin/agents",
+        "/api/admin/runs",
+        "/api/admin/kb",
+        "/api/admin/mcp",
+        "/api/admin/audit",
     ],
 )
 def test_every_admin_read_is_forbidden_for_students(client, path):
@@ -71,7 +88,13 @@ def test_overview_counts_everything(client, admin, other_user, db_session, drive
             UserHistory(user_id=other_user.id, kind="profile", payload="{}"),
             _saved_job(other_user, "applied"),
             AgentRun(kind="agent", name="resume", status="success", duration_ms=10),
-            AgentRun(kind="agent", name="resume", status="failed", duration_ms=20, error="ValueError"),
+            AgentRun(
+                kind="agent",
+                name="resume",
+                status="failed",
+                duration_ms=20,
+                error="ValueError",
+            ),
             AgentRun(kind="mcp", name="search_jobs", status="success", duration_ms=5),
         ]
     )
@@ -148,11 +171,16 @@ def test_students_export_respects_filters_and_is_audited(client, admin, db_sessi
     assert entry.detail == "1 rows"
 
 
-def test_student_detail_lists_activity_and_saved_jobs(client, admin, other_user, db_session):
+def test_student_detail_lists_activity_and_saved_jobs(
+    client, admin, other_user, db_session
+):
     db_session.add_all(
         [
-            UserHistory(user_id=other_user.id, kind="profile",
-                        payload=json.dumps({"skills": ["Python", "SQL"]})),
+            UserHistory(
+                user_id=other_user.id,
+                kind="profile",
+                payload=json.dumps({"skills": ["Python", "SQL"]}),
+            ),
             UserHistory(user_id=other_user.id, kind="analysis", payload="{}"),
             _saved_job(other_user, "offer"),
         ]
@@ -175,14 +203,18 @@ def test_unknown_student_is_404_everywhere(client, admin):
 
 
 def test_invalid_status_is_rejected(client, admin, other_user):
-    r = client.patch(f"/api/admin/students/{other_user.id}/status", json={"status": "banned"})
+    r = client.patch(
+        f"/api/admin/students/{other_user.id}/status", json={"status": "banned"}
+    )
     assert r.status_code == 422
 
 
 def test_student_can_be_reactivated(client, admin, other_user, db_session):
     other_user.status = "suspended"
     db_session.commit()
-    r = client.patch(f"/api/admin/students/{other_user.id}/status", json={"status": "active"})
+    r = client.patch(
+        f"/api/admin/students/{other_user.id}/status", json={"status": "active"}
+    )
     assert r.status_code == 200 and r.json()["status"] == "active"
 
 
@@ -208,8 +240,12 @@ def test_delete_student_removes_data_and_vectors(client, admin, other_user, db_s
     assert db_session.query(AuditLog).filter_by(action="student.delete").count() == 1
 
 
-def test_delete_student_stops_if_vectors_cannot_be_removed(client, admin, other_user, db_session):
-    with patch("app.admin.routes.delete_user_documents", side_effect=RuntimeError("chroma")):
+def test_delete_student_stops_if_vectors_cannot_be_removed(
+    client, admin, other_user, db_session
+):
+    with patch(
+        "app.admin.routes.delete_user_documents", side_effect=RuntimeError("chroma")
+    ):
         r = client.delete(f"/api/admin/students/{other_user.id}")
     assert r.status_code == 502
     assert db_session.query(User).filter_by(id=other_user.id).count() == 1
@@ -223,14 +259,18 @@ def test_drives_list_is_empty_without_a_file(client, admin, drives_dir):
 
 
 def test_drive_ids_increment_and_list_is_sorted(client, admin, drives_dir):
-    _write_drives(drives_dir, [{"id": "drive-5", "company": "Old", "date": "2999-06-01"}])
+    _write_drives(
+        drives_dir, [{"id": "drive-5", "company": "Old", "date": "2999-06-01"}]
+    )
     first = client.post("/api/admin/drives", json={**DRIVE, "date": "2999-03-01"})
     assert first.json()["id"] == "drive-6"
     listing = client.get("/api/admin/drives").json()
     assert [d["date"] for d in listing] == ["2999-03-01", "2999-06-01"]
 
 
-def test_drive_ids_start_at_one_when_existing_ids_are_not_numeric(client, admin, drives_dir):
+def test_drive_ids_start_at_one_when_existing_ids_are_not_numeric(
+    client, admin, drives_dir
+):
     _write_drives(drives_dir, [{"id": "abc", "company": "X", "date": "2999-01-01"}])
     assert client.post("/api/admin/drives", json=DRIVE).json()["id"] == "drive-1"
 
@@ -246,11 +286,20 @@ def test_drive_optional_fields_round_trip(client, admin, drives_dir):
 
 @pytest.mark.parametrize(
     "patch_body",
-    [{"url": "ftp://nope"}, {"min_cgpa": 11}, {"type": "contract"}, {"company": ""}, {"date": "tomorrow"}],
+    [
+        {"url": "ftp://nope"},
+        {"min_cgpa": 11},
+        {"type": "contract"},
+        {"company": ""},
+        {"date": "tomorrow"},
+    ],
 )
 def test_invalid_drives_are_rejected(client, admin, drives_dir, patch_body):
     _write_drives(drives_dir, [])
-    assert client.post("/api/admin/drives", json={**DRIVE, **patch_body}).status_code == 422
+    assert (
+        client.post("/api/admin/drives", json={**DRIVE, **patch_body}).status_code
+        == 422
+    )
 
 
 def test_update_and_delete_unknown_drive_are_404(client, admin, drives_dir):
@@ -259,7 +308,9 @@ def test_update_and_delete_unknown_drive_are_404(client, admin, drives_dir):
     assert client.delete("/api/admin/drives/nope").status_code == 404
 
 
-def test_updating_a_drive_keeps_its_id_and_audits(client, admin, drives_dir, db_session):
+def test_updating_a_drive_keeps_its_id_and_audits(
+    client, admin, drives_dir, db_session
+):
     _write_drives(drives_dir, [])
     drive_id = client.post("/api/admin/drives", json=DRIVE).json()["id"]
     r = client.put(f"/api/admin/drives/{drive_id}", json={**DRIVE, "role": "Lead"})
@@ -283,7 +334,14 @@ def test_agents_summary_lists_every_agent(client, admin, db_session):
 
     rows = {r["name"]: r for r in client.get("/api/admin/agents").json()}
 
-    assert set(rows) == {"resume", "job_matching", "skill_gap", "learning", "interview", "orchestrator"}
+    assert set(rows) == {
+        "resume",
+        "job_matching",
+        "skill_gap",
+        "learning",
+        "interview",
+        "orchestrator",
+    }
     assert rows["resume"]["runs"] == 2 and rows["resume"]["failed"] == 1
     assert rows["resume"]["success_rate"] == 50.0
     assert rows["resume"]["avg_ms"] == 20
@@ -305,7 +363,9 @@ def test_runs_can_be_filtered(client, admin, db_session):
 
     agents = client.get("/api/admin/runs").json()
     assert {r["name"] for r in agents} == {"resume", "learning"}
-    assert [r["name"] for r in client.get("/api/admin/runs?kind=mcp").json()] == ["search_jobs"]
+    assert [r["name"] for r in client.get("/api/admin/runs?kind=mcp").json()] == [
+        "search_jobs"
+    ]
     by_name = client.get("/api/admin/runs?name=learning").json()
     assert [r["status"] for r in by_name] == ["failed"]
     failed = client.get("/api/admin/runs?status=failed").json()
@@ -378,7 +438,9 @@ def test_kb_upload_indexes_and_replaces_by_source(client, admin, fake_kb, db_ses
         r = _upload(client)
     assert r.status_code == 201
     assert r.json() == {"source": "guide.txt", "doc_type": "career_guide", "chunks": 3}
-    add.assert_called_once_with("hello world", "guide.txt", "career_guide", None, 1200, 150, True)
+    add.assert_called_once_with(
+        "hello world", "guide.txt", "career_guide", None, 1200, 150, True
+    )
     # old chunks are removed first, and only from shared documents
     assert fake_kb.deleted == [{"$and": [PRIVATE_FILTER, {"source": "guide.txt"}]}]
     assert db_session.query(AuditLog).filter_by(action="kb.upload").count() == 1
@@ -402,7 +464,9 @@ def test_kb_upload_rejects_bad_input(client, admin, fake_kb, monkeypatch):
 
 
 def test_kb_upload_reports_unreadable_files_and_index_failures(client, admin, fake_kb):
-    with patch("app.utils.text_extraction.extract_text", side_effect=ValueError("corrupt")):
+    with patch(
+        "app.utils.text_extraction.extract_text", side_effect=ValueError("corrupt")
+    ):
         r = _upload(client)
     assert r.status_code == 422 and "corrupt" in r.json()["detail"]
 
@@ -441,7 +505,12 @@ def test_mcp_health_is_inferred_from_the_latest_call(client, admin, db_session):
         [
             AgentRun(kind="mcp", name="search_jobs", status="success", duration_ms=10),
             AgentRun(kind="mcp", name="search_jobs", status="failed", duration_ms=30),
-            AgentRun(kind="mcp", name="analyze_github_profile", status="success", duration_ms=50),
+            AgentRun(
+                kind="mcp",
+                name="analyze_github_profile",
+                status="success",
+                duration_ms=50,
+            ),
         ]
     )
     db_session.commit()
@@ -464,7 +533,10 @@ def test_mcp_health_is_unknown_without_calls(client, admin):
 def test_mcp_ignores_calls_older_than_a_week(client, admin, db_session):
     db_session.add(
         AgentRun(
-            kind="mcp", name="search_jobs", status="failed", duration_ms=1,
+            kind="mcp",
+            name="search_jobs",
+            status="failed",
+            duration_ms=1,
             created_at=datetime.now(UTC) - timedelta(days=30),
         )
     )
@@ -477,7 +549,9 @@ def test_mcp_ignores_calls_older_than_a_week(client, admin, db_session):
 
 
 def test_audit_log_filters_by_action_prefix(client, admin, other_user, db_session):
-    client.patch(f"/api/admin/students/{other_user.id}/status", json={"status": "suspended"})
+    client.patch(
+        f"/api/admin/students/{other_user.id}/status", json={"status": "suspended"}
+    )
     client.get(f"/api/admin/students/{other_user.id}")
     with patch("app.rag.ingest.ingest_seed_kb", return_value={}):
         client.post("/api/admin/kb/reseed")

@@ -45,12 +45,20 @@ def test_empty_text_adds_nothing():
 def test_stable_ids_make_indexing_idempotent_and_user_id_is_stored():
     store = MagicMock()
     with patch("app.rag.vector_store.get_store", return_value=store):
-        vector_store.add_document("hello", "a.txt", "resume", user_id=4, stable_ids=True)
-        vector_store.add_document("hello", "a.txt", "resume", user_id=4, stable_ids=True)
+        vector_store.add_document(
+            "hello", "a.txt", "resume", user_id=4, stable_ids=True
+        )
+        vector_store.add_document(
+            "hello", "a.txt", "resume", user_id=4, stable_ids=True
+        )
         vector_store.add_document("hello", "a.txt", "resume", user_id=4)
     first, second, random = store.add_documents.call_args_list
     assert first.kwargs["ids"] == second.kwargs["ids"] != random.kwargs["ids"]
-    assert first.args[0][0].metadata == {"source": "a.txt", "doc_type": "resume", "user_id": 4}
+    assert first.args[0][0].metadata == {
+        "source": "a.txt",
+        "doc_type": "resume",
+        "user_id": 4,
+    }
 
 
 def test_delete_user_documents_is_scoped_to_user_and_type():
@@ -83,5 +91,8 @@ def test_single_condition_search_is_not_wrapped_in_and():
     with patch("app.rag.vector_store.get_store", return_value=store):
         vector_store.search("q", doc_type="career_guide")
         vector_store.search("q", user_id=3)
-    filters = [c.kwargs["filter"] for c in store.similarity_search_with_relevance_scores.call_args_list]
+    filters = [
+        c.kwargs["filter"]
+        for c in store.similarity_search_with_relevance_scores.call_args_list
+    ]
     assert filters == [{"doc_type": "career_guide"}, {"user_id": 3}]

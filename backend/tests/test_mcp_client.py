@@ -45,7 +45,9 @@ def test_job_search_calls_the_tool_and_parses_json(monkeypatch):
     _use(monkeypatch, session)
     out = asyncio.run(mcp_client.call_job_search("python", "Pune", 3))
     assert out == {"jobs": [1]}
-    assert session.calls == [("search_jobs", {"query": "python", "location": "Pune", "limit": 3})]
+    assert session.calls == [
+        ("search_jobs", {"query": "python", "location": "Pune", "limit": 3})
+    ]
 
 
 def test_github_analysis_calls_the_tool(monkeypatch):

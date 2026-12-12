@@ -31,8 +31,11 @@ def public(db_session, monkeypatch):
 
 def _pending(db, email=EMAIL, code="123456", **overrides):
     row = EmailOTP(
-        email=email, name="Asha", password_hash=hash_password("s3cretpass"),
-        code_hash=hash_otp(email, code), attempts=0,
+        email=email,
+        name="Asha",
+        password_hash=hash_password("s3cretpass"),
+        code_hash=hash_otp(email, code),
+        attempts=0,
         expires_at=datetime.now(UTC) + timedelta(minutes=5),
         last_sent_at=datetime.now(UTC) - timedelta(minutes=5),
     )
@@ -56,7 +59,14 @@ def test_logout_clears_the_cookie(client):
 
 def test_suspended_accounts_cannot_log_in(public, db_session):
     client, _ = public
-    db_session.add(User(email=EMAIL, name="Asha", password_hash=hash_password("s3cretpass"), status="suspended"))
+    db_session.add(
+        User(
+            email=EMAIL,
+            name="Asha",
+            password_hash=hash_password("s3cretpass"),
+            status="suspended",
+        )
+    )
     db_session.commit()
     r = client.post("/api/auth/login", json={"email": EMAIL, "password": "s3cretpass"})
     assert r.status_code == 403
@@ -75,14 +85,20 @@ def test_login_records_the_time(public, db_session):
 
 def test_login_with_an_unknown_email_or_wrong_password_is_rejected(public, db_session):
     client, _ = public
-    db_session.add(User(email=EMAIL, name="A", password_hash=hash_password("rightpass")))
+    db_session.add(
+        User(email=EMAIL, name="A", password_hash=hash_password("rightpass"))
+    )
     db_session.commit()
     wrong = client.post("/api/auth/login", json={"email": EMAIL, "password": "nope"})
-    unknown = client.post("/api/auth/login", json={"email": "x@example.com", "password": "nope"})
+    unknown = client.post(
+        "/api/auth/login", json={"email": "x@example.com", "password": "nope"}
+    )
     assert wrong.status_code == unknown.status_code == 401
 
 
-def test_a_failed_email_send_is_a_502_and_leaves_no_cooldown(public, db_session, monkeypatch):
+def test_a_failed_email_send_is_a_502_and_leaves_no_cooldown(
+    public, db_session, monkeypatch
+):
     client, _ = public
 
     def boom(*_):
@@ -120,7 +136,9 @@ def test_verify_with_an_expired_code(public, db_session):
 
 def test_verify_for_an_email_that_registered_meanwhile(public, db_session):
     client, _ = public
-    db_session.add(User(email=EMAIL, name="A", password_hash=hash_password("x12345678")))
+    db_session.add(
+        User(email=EMAIL, name="A", password_hash=hash_password("x12345678"))
+    )
     db_session.commit()
     _pending(db_session)
     r = client.post("/api/auth/verify-otp", json={"email": EMAIL, "otp": "123456"})
@@ -140,15 +158,26 @@ def test_verify_claims_a_google_only_account(public, db_session):
 
 def test_forgot_password_sends_nothing_for_suspended_accounts(public, db_session):
     client, sent = public
-    db_session.add(User(email=EMAIL, name="A", password_hash=hash_password("s3cretpass"), status="suspended"))
+    db_session.add(
+        User(
+            email=EMAIL,
+            name="A",
+            password_hash=hash_password("s3cretpass"),
+            status="suspended",
+        )
+    )
     db_session.commit()
-    assert client.post("/api/auth/forgot-password", json={"email": EMAIL}).json() == {"status": "ok"}
+    assert client.post("/api/auth/forgot-password", json={"email": EMAIL}).json() == {
+        "status": "ok"
+    }
     assert sent == {}
 
 
 def test_forgot_password_hides_cooldowns(public, db_session):
     client, _ = public
-    db_session.add(User(email=EMAIL, name="A", password_hash=hash_password("s3cretpass")))
+    db_session.add(
+        User(email=EMAIL, name="A", password_hash=hash_password("s3cretpass"))
+    )
     db_session.commit()
     first = client.post("/api/auth/forgot-password", json={"email": EMAIL})
     second = client.post("/api/auth/forgot-password", json={"email": EMAIL})
@@ -157,7 +186,9 @@ def test_forgot_password_hides_cooldowns(public, db_session):
 
 def test_reset_with_an_expired_code(public, db_session):
     client, _ = public
-    db_session.add(User(email=EMAIL, name="A", password_hash=hash_password("oldpass12")))
+    db_session.add(
+        User(email=EMAIL, name="A", password_hash=hash_password("oldpass12"))
+    )
     db_session.commit()
     _pending(db_session, expires_at=datetime.now(UTC) - timedelta(minutes=1))
     r = client.post(

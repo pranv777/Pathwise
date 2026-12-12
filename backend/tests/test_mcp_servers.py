@@ -13,7 +13,9 @@ def _response(payload, status=200):
     resp.status_code = status
     resp.json.return_value = payload
     if status >= 400:
-        resp.raise_for_status.side_effect = httpx.HTTPStatusError("bad", request=MagicMock(), response=resp)
+        resp.raise_for_status.side_effect = httpx.HTTPStatusError(
+            "bad", request=MagicMock(), response=resp
+        )
     return resp
 
 
@@ -76,7 +78,9 @@ def test_github_reports_http_errors():
 
 
 def test_github_reports_unexpected_errors():
-    with patch("app.mcp_tools.github_server.httpx.Client", side_effect=RuntimeError("offline")):
+    with patch(
+        "app.mcp_tools.github_server.httpx.Client", side_effect=RuntimeError("offline")
+    ):
         out = json.loads(github_server.analyze_github_profile("octo"))
     assert out["error"] == "offline"
 
@@ -85,7 +89,12 @@ def test_github_reports_unexpected_errors():
 def jobs_file(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "knowledge_base_dir", str(tmp_path))
     jobs = [
-        {"id": "1", "title": "Python Intern", "description": "django", "location": "Pune"},
+        {
+            "id": "1",
+            "title": "Python Intern",
+            "description": "django",
+            "location": "Pune",
+        },
         {"id": "2", "title": "Java Dev", "description": "spring", "location": "Delhi"},
     ]
     (tmp_path / "sample_jobs.json").write_text(json.dumps(jobs))
@@ -126,8 +135,12 @@ def _tavily(payload):
 
 def test_tavily_results_are_mapped_to_listings(monkeypatch):
     monkeypatch.setattr(settings, "tavily_api_key", "key")
-    payload = {"results": [{"url": "https://x.test/1", "title": "T", "content": "c" * 2000}]}
-    with patch("app.mcp_tools.job_search_server.httpx.post", return_value=_tavily(payload)) as post:
+    payload = {
+        "results": [{"url": "https://x.test/1", "title": "T", "content": "c" * 2000}]
+    }
+    with patch(
+        "app.mcp_tools.job_search_server.httpx.post", return_value=_tavily(payload)
+    ) as post:
         jobs = job_search_server._search_tavily("python", "Pune", 3)
     assert post.call_args.kwargs["json"]["query"] == "python job openings in Pune"
     assert jobs[0]["id"].startswith("web-") and jobs[0]["source"] == "web"
@@ -137,7 +150,9 @@ def test_tavily_results_are_mapped_to_listings(monkeypatch):
 def test_search_jobs_prefers_tavily_when_configured(monkeypatch):
     monkeypatch.setattr(settings, "tavily_api_key", "key")
     payload = {"results": [{"url": "https://x.test/1"}]}
-    with patch("app.mcp_tools.job_search_server.httpx.post", return_value=_tavily(payload)):
+    with patch(
+        "app.mcp_tools.job_search_server.httpx.post", return_value=_tavily(payload)
+    ):
         out = json.loads(job_search_server.search_jobs("python"))
     assert out["tool_used"] == "tavily_web_search"
     assert out["jobs"][0]["title"] == "python"
@@ -145,14 +160,21 @@ def test_search_jobs_prefers_tavily_when_configured(monkeypatch):
 
 def test_search_jobs_falls_back_when_tavily_is_empty(monkeypatch, jobs_file):
     monkeypatch.setattr(settings, "tavily_api_key", "key")
-    with patch("app.mcp_tools.job_search_server.httpx.post", return_value=_tavily({"results": []})):
+    with patch(
+        "app.mcp_tools.job_search_server.httpx.post",
+        return_value=_tavily({"results": []}),
+    ):
         out = json.loads(job_search_server.search_jobs("python"))
     assert out["tool_used"] == "local_fallback"
 
 
-def test_search_jobs_reports_tavily_errors_and_still_returns_jobs(monkeypatch, jobs_file):
+def test_search_jobs_reports_tavily_errors_and_still_returns_jobs(
+    monkeypatch, jobs_file
+):
     monkeypatch.setattr(settings, "tavily_api_key", "key")
-    with patch("app.mcp_tools.job_search_server.httpx.post", side_effect=RuntimeError("down")):
+    with patch(
+        "app.mcp_tools.job_search_server.httpx.post", side_effect=RuntimeError("down")
+    ):
         out = json.loads(job_search_server.search_jobs("python", "Pune"))
     assert out["tool_used"] == "local_fallback_after_error"
     assert out["error"] == "down" and out["jobs"]
