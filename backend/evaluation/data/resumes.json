@@ -26,5 +26,166 @@
     "expected_skills": ["Nmap", "Burp Suite", "Wireshark", "Python", "Bash", "TCP/IP", "OWASP Top 10", "Linux"],
     "projects": ["Python tool wrapping Nmap for port-scan reports", "SQL injection and XSS findings with Burp Suite"],
     "experience": ["Security Intern at NetShield: IDS alert triage, incident notes"]
+  },
+  {
+    "id": "java_backend",
+    "text": "KARTHIK IYER | karthik@example.com\nEducation: B.E. Information Technology, VIT, 2026\nSkills: Java, Spring Boot, MySQL, SQL, REST APIs, JUnit, Git, Maven, Kafka\nProjects:\n- Order management service in Spring Boot with MySQL transactions and Kafka events\n- Library API with JUnit tests at 80% coverage\nExperience: Backend Intern at Paytrail: built Spring Boot endpoints and added MySQL indexes",
+    "expected_skills": ["Java", "Spring Boot", "MySQL", "SQL", "REST APIs", "JUnit", "Git", "Maven", "Kafka"],
+    "projects": ["Order management service in Spring Boot with MySQL transactions and Kafka events", "Library API with JUnit tests at 80% coverage"],
+    "experience": ["Backend Intern at Paytrail: built Spring Boot endpoints and added MySQL indexes"]
+  },
+  {
+    "id": "dsa_cp",
+    "text": "NEHA KULKARNI | neha@example.com\nEducation: B.Tech Computer Science, IIIT Pune, 2026\nSkills: Python, C++, Data Structures, Algorithms, SQL, Git\nProjects:\n- Codeforces specialist (rating 1560), 400+ problems solved\n- Sudoku solver using backtracking and bitmasks in C++\nExperience: Teaching assistant for Data Structures: ran weekly problem sessions",
+    "expected_skills": ["Python", "C++", "Data Structures", "Algorithms", "SQL", "Git"],
+    "projects": ["Codeforces specialist (rating 1560), 400+ problems solved", "Sudoku solver using backtracking and bitmasks in C++"],
+    "experience": ["Teaching assistant for Data Structures: ran weekly problem sessions"]
+  },
+  {
+    "id": "frontend_react",
+    "text": "ISHA VERMA | isha@example.com\nEducation: B.Tech Computer Science, NIT Surat, 2026\nSkills: React, JavaScript, TypeScript, HTML, CSS, Redux, Jest, Git\nProjects:\n- Portfolio builder in React and TypeScript with Redux state\n- Weather dashboard consuming a public API, tested with Jest\nExperience: Frontend Intern at PixelCraft: converted Figma designs to React components",
+    "expected_skills": ["React", "JavaScript", "TypeScript", "HTML", "CSS", "Redux", "Jest", "Git"],
+    "projects": ["Portfolio builder in React and TypeScript with Redux state", "Weather dashboard consuming a public API, tested with Jest"],
+    "experience": ["Frontend Intern at PixelCraft: converted Figma designs to React components"]
+  },
+  {
+    "id": "mern_dev",
+    "text": "ROHAN GUPTA | rohan@example.com\nEducation: B.Tech Information Technology, DTU, 2026\nSkills: MongoDB, Express, React, Node.js, JavaScript, REST APIs, Git, GitHub Actions\nProjects:\n- Real-time chat app with Node.js, Express and MongoDB\n- Job board with React and a REST API, deployed via GitHub Actions\nExperience: Full Stack Intern at Shopwise: built admin screens in React and Express routes",
+    "expected_skills": ["MongoDB", "Express", "React", "Node.js", "JavaScript", "REST APIs", "Git", "GitHub Actions"],
+    "projects": ["Real-time chat app with Node.js, Express and MongoDB", "Job board with React and a REST API, deployed via GitHub Actions"],
+    "experience": ["Full Stack Intern at Shopwise: built admin screens in React and Express routes"]
+  },
+  {
+    "id": "django_dev",
+    "text": "MEERA NAIR | meera@example.com\nEducation: B.Tech Computer Science, NIT Calicut, 2026\nSkills: Python, Django, PostgreSQL, REST APIs, Docker, Git, GitHub Actions, Celery\nProjects:\n- Event registration platform in Django with PostgreSQL and Celery email queue\n- Dockerised blog API with GitHub Actions CI\nExperience: Python Developer Intern at Cloudloom: built Django REST endpoints",
+    "expected_skills": ["Python", "Django", "PostgreSQL", "REST APIs", "Docker", "Git", "GitHub Actions", "Celery"],
+    "projects": ["Event registration platform in Django with PostgreSQL and Celery email queue", "Dockerised blog API with GitHub Actions CI"],
+    "experience": ["Python Developer Intern at Cloudloom: built Django REST endpoints"]
+  },
+  {
+    "id": "llm_app",
+    "text": "SIDDHARTH RAO | siddharth@example.com\nEducation: B.Tech AI and Data Science, SRM, 2026\nSkills: Python, LangChain, OpenAI API, Pinecone, RAG, FastAPI, Streamlit, Git\nProjects:\n- Document Q&A bot using RAG with Pinecone and LangChain\n- Resume screening assistant served with FastAPI and Streamlit\nExperience: AI Intern at Lexica: built retrieval pipelines for support documents",
+    "expected_skills": ["Python", "LangChain", "OpenAI API", "Pinecone", "RAG", "FastAPI", "Streamlit", "Git"],
+    "projects": ["Document Q&A bot using RAG with Pinecone and LangChain", "Resume screening assistant served with FastAPI and Streamlit"],
+    "experience": ["AI Intern at Lexica: built retrieval pipelines for support documents"]
+  },
+  {
+    "id": "nlp_researcher",
+    "text": "ANANYA SEN | ananya@example.com\nEducation: B.Tech Computer Science, IIT Kharagpur, 2026\nSkills: Python, PyTorch, Transformers, Hugging Face, NLTK, spaCy, Pandas, Jupyter\nProjects:\n- Fine-tuned DistilBERT for sentiment classification on 50k reviews\n- Named entity recogniser built with spaCy\nExperience: Research Intern in an NLP lab: ran transformer fine-tuning experiments",
+    "expected_skills": ["Python", "PyTorch", "Transformers", "Hugging Face", "NLTK", "spaCy", "Pandas", "Jupyter"],
+    "projects": ["Fine-tuned DistilBERT for sentiment classification on 50k reviews", "Named entity recogniser built with spaCy"],
+    "experience": ["Research Intern in an NLP lab: ran transformer fine-tuning experiments"]
+  },
+  {
+    "id": "data_analyst",
+    "text": "FAIZAN KHAN | faizan@example.com\nEducation: B.Sc Statistics, Christ University, 2026\nSkills: Python, Pandas, SQL, Tableau, Excel, Power BI, Statistics\nProjects:\n- Sales dashboard in Tableau for a retail dataset\n- Customer churn analysis in Pandas and SQL\nExperience: Data Analyst Intern at RetailIQ: wrote SQL reports and built Power BI dashboards",
+    "expected_skills": ["Python", "Pandas", "SQL", "Tableau", "Excel", "Power BI", "Statistics"],
+    "projects": ["Sales dashboard in Tableau for a retail dataset", "Customer churn analysis in Pandas and SQL"],
+    "experience": ["Data Analyst Intern at RetailIQ: wrote SQL reports and built Power BI dashboards"]
+  },
+  {
+    "id": "devops_student",
+    "text": "VIKRAM JOSHI | vikram@example.com\nEducation: B.Tech Computer Science, BITS Goa, 2026\nSkills: Docker, Kubernetes, AWS, Linux, Bash, Terraform, GitHub Actions, Python\nProjects:\n- Terraform modules provisioning an AWS VPC and ECS service\n- CI pipeline with GitHub Actions deploying Docker images\nExperience: DevOps Intern at Streamline: automated deployments with GitHub Actions",
+    "expected_skills": ["Docker", "Kubernetes", "AWS", "Linux", "Bash", "Terraform", "GitHub Actions", "Python"],
+    "projects": ["Terraform modules provisioning an AWS VPC and ECS service", "CI pipeline with GitHub Actions deploying Docker images"],
+    "experience": ["DevOps Intern at Streamline: automated deployments with GitHub Actions"]
+  },
+  {
+    "id": "soc_analyst",
+    "text": "TANVI DESAI | tanvi@example.com\nEducation: B.Tech Cyber Security, MIT-WPU, 2026\nSkills: Splunk, Wireshark, Nmap, TCP/IP, Python, Linux, SIEM, Incident Response\nProjects:\n- Home SOC lab: forwarded logs to Splunk and wrote detection rules\n- Packet analysis write-ups of malware traffic in Wireshark\nExperience: SOC Intern at SecureNet: triaged alerts and documented incidents",
+    "expected_skills": ["Splunk", "Wireshark", "Nmap", "TCP/IP", "Python", "Linux", "SIEM", "Incident Response"],
+    "projects": ["Home SOC lab: forwarded logs to Splunk and wrote detection rules", "Packet analysis write-ups of malware traffic in Wireshark"],
+    "experience": ["SOC Intern at SecureNet: triaged alerts and documented incidents"]
+  },
+  {
+    "id": "pentester",
+    "text": "AAKASH MALHOTRA | aakash@example.com\nEducation: B.Tech Computer Science, Amity, 2026\nSkills: Burp Suite, Metasploit, Nmap, OWASP Top 10, Kali Linux, Python, Bash, SQL Injection\nProjects:\n- Top 1% on TryHackMe; solved 120 rooms\n- Found and reported an XSS bug in a bug bounty programme\nExperience: Security Intern at Cipherly: ran web vulnerability scans with Burp Suite and Nmap",
+    "expected_skills": ["Burp Suite", "Metasploit", "Nmap", "OWASP Top 10", "Kali Linux", "Python", "Bash", "SQL Injection"],
+    "projects": ["Top 1% on TryHackMe; solved 120 rooms", "Found and reported an XSS bug in a bug bounty programme"],
+    "experience": ["Security Intern at Cipherly: ran web vulnerability scans with Burp Suite and Nmap"]
+  },
+  {
+    "id": "network_eng",
+    "text": "PRIYA SHETTY | priya@example.com\nEducation: B.Tech Electronics and Communication, RVCE, 2026\nSkills: TCP/IP, OSI Model, Cisco, Wireshark, Linux, Bash, OSPF\nProjects:\n- Campus network design in Packet Tracer with VLANs and OSPF\n- Bash script that monitors link latency and emails alerts\nExperience: Network Intern at Telenet: configured Cisco routers and switches",
+    "expected_skills": ["TCP/IP", "OSI Model", "Cisco", "Wireshark", "Linux", "Bash", "OSPF"],
+    "projects": ["Campus network design in Packet Tracer with VLANs and OSPF", "Bash script that monitors link latency and emails alerts"],
+    "experience": ["Network Intern at Telenet: configured Cisco routers and switches"]
+  },
+  {
+    "id": "android_dev",
+    "text": "DEEPAK MENON | deepak@example.com\nEducation: B.Tech Computer Science, CUSAT, 2026\nSkills: Kotlin, Java, Android SDK, Firebase, REST APIs, SQLite, Room, Git\nProjects:\n- Expense tracker Android app with Room and Firebase sync\n- News reader using REST APIs and Kotlin coroutines\nExperience: Android Intern at AppForge: shipped two features to the Play Store",
+    "expected_skills": ["Kotlin", "Java", "Android SDK", "Firebase", "REST APIs", "SQLite", "Room", "Git"],
+    "projects": ["Expense tracker Android app with Room and Firebase sync", "News reader using REST APIs and Kotlin coroutines"],
+    "experience": ["Android Intern at AppForge: shipped two features to the Play Store"]
+  },
+  {
+    "id": "cs_fresher_minimal",
+    "text": "RAHUL SINHA | rahul@example.com\nEducation: B.Tech Computer Science, a tier-3 college, 2026\nSkills: Java, C, HTML, CSS, Git\nProjects:\n- Student attendance console app in Java\n- Static college club website in HTML and CSS",
+    "expected_skills": ["Java", "C", "HTML", "CSS", "Git"],
+    "projects": ["Student attendance console app in Java", "Static college club website in HTML and CSS"],
+    "experience": []
+  },
+  {
+    "id": "fullstack_python",
+    "text": "KAVYA REDDY | kavya@example.com\nEducation: B.Tech Computer Science, IIIT Hyderabad, 2026\nSkills: React, Python, FastAPI, PostgreSQL, Docker, GitHub Actions, TypeScript, Git, REST APIs\nProjects:\n- Habit tracker with React, FastAPI and PostgreSQL\n- CI and CD for a Dockerised FastAPI app with GitHub Actions\nExperience: Software Intern at Kinetic: built React dashboards backed by FastAPI",
+    "expected_skills": ["React", "Python", "FastAPI", "PostgreSQL", "Docker", "GitHub Actions", "TypeScript", "Git", "REST APIs"],
+    "projects": ["Habit tracker with React, FastAPI and PostgreSQL", "CI and CD for a Dockerised FastAPI app with GitHub Actions"],
+    "experience": ["Software Intern at Kinetic: built React dashboards backed by FastAPI"]
+  },
+  {
+    "id": "ml_ops",
+    "text": "ARNAV BHATT | arnav@example.com\nEducation: B.Tech Computer Science, Manipal, 2026\nSkills: Python, PyTorch, scikit-learn, MLflow, Docker, FastAPI, AWS, Git\nProjects:\n- Image classifier trained in PyTorch and served with FastAPI in Docker\n- Experiment tracking with MLflow for 30 model runs\nExperience: ML Intern at VisionWorks: deployed models to AWS",
+    "expected_skills": ["Python", "PyTorch", "scikit-learn", "MLflow", "Docker", "FastAPI", "AWS", "Git"],
+    "projects": ["Image classifier trained in PyTorch and served with FastAPI in Docker", "Experiment tracking with MLflow for 30 model runs"],
+    "experience": ["ML Intern at VisionWorks: deployed models to AWS"]
+  },
+  {
+    "id": "vector_db_dev",
+    "text": "LAKSHMI PRASAD | lakshmi@example.com\nEducation: B.Tech AI and ML, PES University, 2026\nSkills: Python, ChromaDB, Pinecone, LangChain, Hugging Face, FastAPI, SQL, Git\nProjects:\n- Semantic search over 10k papers using ChromaDB and sentence embeddings\n- Agentic research assistant built with LangChain tools\nExperience: ML Intern at Retrievo: evaluated embedding models for search",
+    "expected_skills": ["Python", "ChromaDB", "Pinecone", "LangChain", "Hugging Face", "FastAPI", "SQL", "Git"],
+    "projects": ["Semantic search over 10k papers using ChromaDB and sentence embeddings", "Agentic research assistant built with LangChain tools"],
+    "experience": ["ML Intern at Retrievo: evaluated embedding models for search"]
+  },
+  {
+    "id": "db_specialist",
+    "text": "SNEHA PILLAI | sneha@example.com\nEducation: B.Tech Computer Science, NIT Warangal, 2026\nSkills: SQL, PostgreSQL, MySQL, Indexing, Transactions, Python, pytest, Git, Redis\nProjects:\n- Query optimiser study: cut report latency 6x using composite indexes\n- Banking ledger prototype with ACID transactions and pytest tests\nExperience: Database Intern at LedgerOne: tuned slow Postgres queries and wrote migration scripts",
+    "expected_skills": ["SQL", "PostgreSQL", "MySQL", "Indexing", "Transactions", "Python", "pytest", "Git", "Redis"],
+    "projects": ["Query optimiser study: cut report latency 6x using composite indexes", "Banking ledger prototype with ACID transactions and pytest tests"],
+    "experience": ["Database Intern at LedgerOne: tuned slow Postgres queries and wrote migration scripts"]
+  },
+  {
+    "id": "golang_backend",
+    "text": "HARSH VARDHAN | harsh@example.com\nEducation: B.Tech Computer Science, IIT Indore, 2026\nSkills: Go, PostgreSQL, SQL, gRPC, REST APIs, Docker, Kafka, Git, Redis\nProjects:\n- URL shortener in Go with Redis caching\n- Event pipeline using Kafka consumers in Go\nExperience: Backend Intern at Streamly: built Go microservices on PostgreSQL",
+    "expected_skills": ["Go", "PostgreSQL", "SQL", "gRPC", "REST APIs", "Docker", "Kafka", "Git", "Redis"],
+    "projects": ["URL shortener in Go with Redis caching", "Event pipeline using Kafka consumers in Go"],
+    "experience": ["Backend Intern at Streamly: built Go microservices on PostgreSQL"]
+  },
+  {
+    "id": "ds_student",
+    "text": "POOJA HEGDE | pooja@example.com\nEducation: B.Tech Computer Science, BMSCE, 2026\nSkills: Python, Pandas, NumPy, scikit-learn, Matplotlib, SQL, Jupyter, Git\nProjects:\n- House price prediction with gradient boosting, R2 of 0.86\n- Customer segmentation with k-means on retail data\nExperience: Data Science Intern at Insightly: built forecasting notebooks",
+    "expected_skills": ["Python", "Pandas", "NumPy", "scikit-learn", "Matplotlib", "SQL", "Jupyter", "Git"],
+    "projects": ["House price prediction with gradient boosting, R2 of 0.86", "Customer segmentation with k-means on retail data"],
+    "experience": ["Data Science Intern at Insightly: built forecasting notebooks"]
+  },
+  {
+    "id": "web_basic",
+    "text": "MOHIT YADAV | mohit@example.com\nEducation: BCA, a state university, 2026\nSkills: HTML, CSS, JavaScript, jQuery, PHP, MySQL, Git\nProjects:\n- Online bookstore in PHP and MySQL\n- Responsive landing pages with jQuery sliders\nExperience: Freelance web developer: built five small business websites",
+    "expected_skills": ["HTML", "CSS", "JavaScript", "jQuery", "PHP", "MySQL", "Git"],
+    "projects": ["Online bookstore in PHP and MySQL", "Responsive landing pages with jQuery sliders"],
+    "experience": ["Freelance web developer: built five small business websites"]
+  },
+  {
+    "id": "cyber_python",
+    "text": "DIVYA CHOUDHARY | divya@example.com\nEducation: B.Tech Information Technology, PSG Tech, 2026\nSkills: Python, Bash, Nmap, Linux, OWASP Top 10, Burp Suite, Flask, Git\nProjects:\n- Port scanner and log parser written in Python\n- Intentionally vulnerable Flask app used to practise OWASP Top 10 attacks\nExperience: Security Intern at Shieldline: scanned internal apps with Nmap and Burp Suite",
+    "expected_skills": ["Python", "Bash", "Nmap", "Linux", "OWASP Top 10", "Burp Suite", "Flask", "Git"],
+    "projects": ["Port scanner and log parser written in Python", "Intentionally vulnerable Flask app used to practise OWASP Top 10 attacks"],
+    "experience": ["Security Intern at Shieldline: scanned internal apps with Nmap and Burp Suite"]
+  },
+  {
+    "id": "sde_generalist",
+    "text": "ADITYA KAPOOR | aditya@example.com\nEducation: B.Tech Computer Science, IIIT Delhi, 2026\nSkills: Python, Java, Data Structures, Algorithms, SQL, REST APIs, Git, React\nProjects:\n- Task manager REST API in Python with a React front end\n- LeetCode 450+ problems across arrays, graphs and DP\nExperience: SDE Intern at Orbit: wrote REST endpoints and SQL queries for an internal tool",
+    "expected_skills": ["Python", "Java", "Data Structures", "Algorithms", "SQL", "REST APIs", "Git", "React"],
+    "projects": ["Task manager REST API in Python with a React front end", "LeetCode 450+ problems across arrays, graphs and DP"],
+    "experience": ["SDE Intern at Orbit: wrote REST endpoints and SQL queries for an internal tool"]
   }
 ]

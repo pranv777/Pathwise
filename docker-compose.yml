@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: pathwise
       POSTGRES_PASSWORD: pathwise
@@ -22,13 +22,11 @@ services:
       # Use the database service address when running inside Compose.
       ENVIRONMENT: development
       DATABASE_URL: postgresql+psycopg://pathwise:pathwise@db:5432/pathwise
-      CHROMA_PERSIST_DIR: /app/data/chroma
       CORS_ORIGINS: http://localhost:8080
-      SEED_ON_STARTUP: "true" # only seeds when the chroma volume is empty
+      SEED_ON_STARTUP: "true" # seeds when shared knowledge is empty
     depends_on:
       db:
         condition: service_healthy
-    volumes: [chroma:/app/data/chroma]
     ports: ["8000:8000"]
     healthcheck:
       test:
@@ -53,4 +51,3 @@ services:
 
 volumes:
   pgdata:
-  chroma:

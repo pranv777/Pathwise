@@ -17,7 +17,6 @@ from datetime import date as Date
 from pathlib import Path
 from typing import Any, Literal
 
-from chromadb.api.types import IncludeEnum
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -462,30 +461,22 @@ UPLOAD_EXT = {"pdf", "docx", "txt", "md"}
 MAX_UPLOAD = settings.max_upload_mb * 1024 * 1024
 
 
-def _collection():
+def _vector_store():
     from app.rag.vector_store import get_store
 
-    return get_store()._collection
-
-
-def _shared_only(**extra) -> dict:
-    """Chroma filter that can never match a student's private documents."""
-    cond = [{"doc_type": {"$nin": sorted(USER_SCOPED_TYPES)}}]
-    cond += [{k: v} for k, v in extra.items()]
-    return cond[0] if len(cond) == 1 else {"$and": cond}
+    return get_store()
 
 
 @router.get("/kb")
 def kb_list() -> dict[str, Any]:
     try:
-        data = _collection().get(where=_shared_only(), include=[IncludeEnum.metadatas])
+        metadata = _vector_store().shared_metadata()
     except Exception as exc:
         raise HTTPException(
             503, f"Vector store unavailable: {type(exc).__name__}"
         ) from exc
-    # ...rest of the function unchanged
     docs: dict[str, dict] = {}
-    for m in data.get("metadatas") or []:
+    for m in metadata:
         m = m or {}
         key = str(m.get("source") or "unknown")
         d = docs.setdefault(
@@ -530,7 +521,7 @@ async def kb_upload(
     try:
         # Replace-on-reupload, scoped so a student's resume that happens to share
         # the filename is never touched.
-        await asyncio.to_thread(_collection().delete, where=_shared_only(source=name))
+        await asyncio.to_thread(_vector_store().delete_shared_documents, name)
         chunks = await asyncio.to_thread(
             add_document, text, name, doc_type, None, 1200, 150, True
         )
@@ -547,7 +538,7 @@ def kb_delete(
     db: Session = Depends(get_db),
 ):
     try:
-        _collection().delete(where=_shared_only(source=source))
+        _vector_store().delete_shared_documents(source)
     except Exception as exc:
         raise HTTPException(
             503, f"Vector store unavailable: {type(exc).__name__}"

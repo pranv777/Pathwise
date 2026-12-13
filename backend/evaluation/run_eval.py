@@ -8,17 +8,16 @@ python -m evaluation.run_eval --repeats 5 --sleep 4 # gentler on free-tier rate 
 from __future__ import annotations
 
 import argparse
+import atexit
 import json
 import logging
 import statistics
 import sys
-import tempfile
 import time
+import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-
-from langchain_chroma import Chroma
 
 from app.agents.job_matching_agent import run_job_matching_agent
 from app.agents.resume_agent import run_resume_agent
@@ -32,6 +31,17 @@ HERE = Path(__file__).parent
 DATA = HERE / "data"
 RESULTS = HERE / "results"
 logger = logging.getLogger("eval")
+METRIC_NOTES = (
+    "Hit rate and MRR include every query; empty/error results contribute zero. "
+    "Retrieval metrics ending in _nonempty exclude empty/error results. "
+    "Skill precision and recall are per-attempt macro averages; failed resume "
+    "attempts contribute zero. Band accuracy includes failed match attempts as "
+    "incorrect. Metrics ending in _successful use completed calls only. "
+    "Score consistency uses pairs with at least two successful scores. "
+    "Parse failure rates describe output parsing only; resume/match failure "
+    "counts also include API, transport, and other execution errors. "
+    "Undefined metrics (zero denominator) are null."
+)
 
 
 def _load(name: str) -> Any:
@@ -52,24 +62,31 @@ def _prf(pred: list[str], gold: list[str]) -> tuple[float, float]:
     return (tp / len(p) if p else 0.0, tp / len(g) if g else 0.0)
 
 
+def _ratio(numerator: float, denominator: int) -> float | None:
+    return round(numerator / denominator, 3) if denominator else None
+
+
 def _use_temp_store() -> None:
-    """Point the RAG layer at a throwaway store seeded from the shipped KB."""
-    vector_store._store = Chroma(
-        collection_name="eval_kb",
-        embedding_function=vector_store.get_embeddings(),
-        persist_directory=tempfile.mkdtemp(prefix="pathwise_eval_"),
-    )
+    """Use a unique pgvector collection without touching application documents."""
+    store = vector_store.PGVectorStore(collection=f"eval_{uuid.uuid4().hex}")
+    vector_store._store = store
+    atexit.register(store.clear)
     ingest_seed_kb()
 
 
 def eval_retrieval(k: int, sleep: float) -> dict[str, Any]:
+    if k < 1:
+        raise ValueError("k must be positive")
     cases = _load("retrieval_queries.json")
     hits, empty, rr, misses = 0, 0, [], []
     for c in cases:
         results = vector_store.search(c["query"], k=k, doc_type=c.get("doc_type"))
         time.sleep(sleep)
-        if not results:  # search() swallows errors; don't count outages as misses
+        # search() also returns [] on errors. Both count as zero overall;
+        # a nonempty result is not proof that the retrieval was correct.
+        if not results:
             empty += 1
+            misses.append({"query": c["query"], "got": []})
             continue
         sources = [d.metadata.get("source") for d, _ in results]
         rank = next(
@@ -83,14 +100,20 @@ def eval_retrieval(k: int, sleep: float) -> dict[str, Any]:
     return {
         "k": k,
         "queries": len(cases),
+        "nonempty_results": answered,
         "empty_results": empty,
-        f"hit_rate@{k}": round(hits / answered, 3) if answered else None,
-        "mrr": round(statistics.mean(rr), 3) if rr else None,
+        "empty_result_rate": _ratio(empty, len(cases)),
+        f"hit_rate@{k}": _ratio(hits, len(cases)),
+        "mrr": _ratio(sum(rr), len(cases)),
+        f"hit_rate@{k}_nonempty": _ratio(hits, answered),
+        "mrr_nonempty": _ratio(sum(rr), answered),
         "misses": misses,
     }
 
 
 def eval_llm(mode: str, repeats: int, sleep: float) -> dict[str, Any]:
+    if repeats < 1:
+        raise ValueError("repeats must be positive")
     settings.llm_output_mode = mode  # type: ignore[assignment]
     structured.stats.clear()
 
@@ -121,7 +144,7 @@ def eval_llm(mode: str, repeats: int, sleep: float) -> dict[str, Any]:
                 pr, rc = _prf(p.skills, r["expected_skills"])
                 precisions.append(pr)
                 recalls.append(rc)
-            except Exception as exc:  # noqa: BLE001 - parse failures are counted in structured.stats
+            except Exception as exc:  # noqa: BLE001 - every failed attempt counts below
                 logger.warning("resume %s failed: %s", r["id"], exc)
             time.sleep(sleep)
 
@@ -133,27 +156,45 @@ def eval_llm(mode: str, repeats: int, sleep: float) -> dict[str, Any]:
                 scores.setdefault(pair, []).append(
                     run_job_matching_agent(gold[rid], jobs[jid]).match_score
                 )
-            except Exception as exc:  # noqa: BLE001 - parse failures are counted in structured.stats
+            except Exception as exc:  # noqa: BLE001 - includes API and transport failures
                 logger.warning("match %s failed: %s", pair, exc)
             time.sleep(sleep)
 
     multi = [v for v in scores.values() if len(v) > 1]
     flat = [(pair, s) for pair, v in scores.items() for s in v]
-    calls = structured.stats["calls"] or 1
+    resume_attempts = len(resumes) * repeats
+    match_attempts = len(labels) * repeats
+    resume_successes = len(precisions)
+    match_successes = len(flat)
+    correct_bands = sum(band(s) == labels[pair] for pair, s in flat)
+    calls = structured.stats["calls"]
     return {
         "mode": mode,
         "llm_calls": structured.stats["calls"],
-        "parse_failure_rate_first_attempt": round(
-            structured.stats["first_attempt_failures"] / calls, 3
+        "parse_failure_rate_first_attempt": _ratio(
+            structured.stats["first_attempt_failures"], calls
         ),
-        "parse_failure_rate_final": round(
-            structured.stats["final_failures"] / calls, 3
+        "parse_failure_rate_final": _ratio(structured.stats["final_failures"], calls),
+        "execution_failure_rate_first_attempt": _ratio(
+            structured.stats["first_attempt_execution_failures"], calls
+        ),
+        "execution_failure_rate_final": _ratio(
+            structured.stats["final_execution_failures"], calls
         ),
         "retries": structured.stats["retries"],
-        "skill_precision": round(statistics.mean(precisions), 3)
-        if precisions
-        else None,
-        "skill_recall": round(statistics.mean(recalls), 3) if recalls else None,
+        "resume_attempts": resume_attempts,
+        "resume_successes": resume_successes,
+        "resume_failures": resume_attempts - resume_successes,
+        "resume_success_rate": _ratio(resume_successes, resume_attempts),
+        "skill_precision": _ratio(sum(precisions), resume_attempts),
+        "skill_recall": _ratio(sum(recalls), resume_attempts),
+        "skill_precision_successful": _ratio(sum(precisions), resume_successes),
+        "skill_recall_successful": _ratio(sum(recalls), resume_successes),
+        "match_attempts": match_attempts,
+        "match_successes": match_successes,
+        "match_failures": match_attempts - match_successes,
+        "match_success_rate": _ratio(match_successes, match_attempts),
+        "pairs_with_multiple_successes": len(multi),
         "score_stdev_mean": round(
             statistics.mean(statistics.pstdev(v) for v in multi), 2
         )
@@ -164,11 +205,8 @@ def eval_llm(mode: str, repeats: int, sleep: float) -> dict[str, Any]:
         )
         if multi
         else None,
-        "band_accuracy": round(
-            sum(band(s) == labels[pair] for pair, s in flat) / len(flat), 3
-        )
-        if flat
-        else None,
+        "band_accuracy": _ratio(correct_bands, match_attempts),
+        "band_accuracy_successful": _ratio(correct_bands, match_successes),
     }
 
 
@@ -195,15 +233,21 @@ def main() -> int:
         print("GROQ_API_KEY is required for the eval harness.")
         return 1
 
+    # if settings.llm_provider == "gemini" and not settings.google_api_key:
+    # print("GOOGLE_API_KEY is required for the eval harness.")
+    # return 1
+
     _use_temp_store()
     report: dict[str, Any] = {
         "timestamp": datetime.now(UTC).isoformat(),
         "model": settings.llm_model_name,
         "repeats": args.repeats,
+        "metric_notes": METRIC_NOTES,
     }
     md = [
         f"# Eval run {report['timestamp']}\n",
         f"Model: `{settings.llm_model_name}`, repeats: {args.repeats}\n",
+        METRIC_NOTES,
     ]
 
     if args.only in ("all", "retrieval"):

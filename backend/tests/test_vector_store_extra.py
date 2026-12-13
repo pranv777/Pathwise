@@ -26,14 +26,11 @@ def test_embeddings_use_the_configured_model(monkeypatch):
 
 def test_store_is_built_once_and_reused():
     with (
-        patch("app.rag.vector_store.get_embeddings", return_value="emb"),
-        patch("app.rag.vector_store.Chroma") as chroma,
+        patch("app.rag.vector_store.PGVectorStore") as store_cls,
     ):
         first = vector_store.get_store()
         assert vector_store.get_store() is first
-    chroma.assert_called_once()
-    assert chroma.call_args.kwargs["embedding_function"] == "emb"
-    assert chroma.call_args.kwargs["collection_name"] == vector_store.COLLECTION_NAME
+    store_cls.assert_called_once_with()
 
 
 def test_empty_text_adds_nothing():
@@ -65,9 +62,7 @@ def test_delete_user_documents_is_scoped_to_user_and_type():
     store = MagicMock()
     with patch("app.rag.vector_store.get_store", return_value=store):
         vector_store.delete_user_documents(7, "resume")
-    store._collection.delete.assert_called_once_with(
-        where={"$and": [{"user_id": 7}, {"doc_type": "resume"}]}
-    )
+    store.delete_user_documents.assert_called_once_with(7, "resume")
 
 
 @pytest.mark.parametrize("doc_type", sorted(vector_store.USER_SCOPED_TYPES))
@@ -81,18 +76,22 @@ def test_unfiltered_search_excludes_private_documents():
     store = MagicMock()
     with patch("app.rag.vector_store.get_store", return_value=store):
         vector_store.search("q")
-    assert store.similarity_search_with_relevance_scores.call_args.kwargs["filter"] == {
-        "doc_type": {"$nin": ["resume", "user_note"]}
+    assert store.similarity_search_with_relevance_scores.call_args.kwargs == {
+        "k": 4,
+        "doc_type": None,
+        "user_id": None,
     }
 
 
-def test_single_condition_search_is_not_wrapped_in_and():
+def test_search_passes_optional_type_and_owner():
     store = MagicMock()
     with patch("app.rag.vector_store.get_store", return_value=store):
         vector_store.search("q", doc_type="career_guide")
         vector_store.search("q", user_id=3)
     filters = [
-        c.kwargs["filter"]
-        for c in store.similarity_search_with_relevance_scores.call_args_list
+        c.kwargs for c in store.similarity_search_with_relevance_scores.call_args_list
     ]
-    assert filters == [{"doc_type": "career_guide"}, {"user_id": 3}]
+    assert filters == [
+        {"k": 4, "doc_type": "career_guide", "user_id": None},
+        {"k": 4, "doc_type": None, "user_id": 3},
+    ]

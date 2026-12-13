@@ -97,12 +97,17 @@ class AnalysisRun(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     inputs: Mapped[str] = mapped_column(Text)
-    status: Mapped[Literal["ready", "running", "failed", "completed"]] = mapped_column(
-        String(20), default="ready"
+    status: Mapped[Literal["ready", "running", "waiting", "failed", "completed"]] = (
+        mapped_column(String(20), default="ready")
     )
     error: Mapped[str] = mapped_column(Text, default="")
     lease_token: Mapped[str | None] = mapped_column(String(36), nullable=True)
     lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    retry_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    deadline_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    automatic_retries: Mapped[int] = mapped_column(
+        Integer, default=0, server_default="0"
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow
     )

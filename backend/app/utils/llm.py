@@ -29,7 +29,7 @@ def _build_llm(temperature: float) -> BaseChatModel:
             api_key=SecretStr(settings.groq_api_key),
             temperature=temperature,
             timeout=settings.llm_timeout_seconds,
-            max_retries=1,
+            max_retries=0,  # invoke_json owns the complete retry budget.
             # gpt-oss "thinks" first; those tokens count against Groq's per-minute cap.
             model_kwargs={"reasoning_effort": settings.groq_reasoning_effort},
         )

@@ -2,7 +2,9 @@ from datetime import UTC, datetime, timedelta
 from unittest.mock import MagicMock
 from uuid import uuid4
 
+import httpx
 import pytest
+from groq import RateLimitError
 
 from app.agents import analysis_workflow as workflow
 from app.agents.analysis_checkpoint import (
@@ -138,6 +140,35 @@ def test_initial_failure_can_resume(client, agents):
     assert resumed["completed_steps"] == ["job_analysis"]
 
 
+def test_quota_failure_preserves_checkpoint_and_explains_retry(
+    client, agents, db_session
+):
+    first = advance(client, create(client))
+    agents["run_skill_gap_agent"].side_effect = RateLimitError(
+        "private account information",
+        response=httpx.Response(
+            429, request=httpx.Request("POST", "https://provider.example")
+        ),
+        body={},
+    )
+    failed = advance(client, first)
+    assert failed["status"] == "waiting"
+    assert failed["checkpoint_id"] == first["checkpoint_id"]
+    assert failed["completed_steps"] == ["job_analysis"]
+    assert "saved" in failed["error"]
+    assert failed["retry_after_seconds"] >= 1
+    assert "private account information" not in str(failed)
+    agents["run_skill_gap_agent"].side_effect = None
+    assert advance(client, failed)["status"] == "waiting"
+    assert agents["run_skill_gap_agent"].call_count == 1
+    row = db_session.get(AnalysisRun, first["id"])
+    row.retry_at = datetime.now(UTC) - timedelta(seconds=1)
+    db_session.commit()
+    resumed = advance(client, failed)
+    assert resumed["completed_steps"] == ["job_analysis", "skill_gaps"]
+    assert agents["run_job_matching_agent"].call_count == 1
+
+
 def test_repeated_request_does_not_advance_twice(client, agents):
     initial = create(client)
     first = advance(client, initial)
@@ -145,6 +176,73 @@ def test_repeated_request_does_not_advance_twice(client, agents):
     assert repeated["checkpoint_id"] == first["checkpoint_id"]
     agents["run_job_matching_agent"].assert_called_once()
     agents["run_skill_gap_agent"].assert_not_called()
+
+
+def test_admission_wait_does_not_repeat_completed_stages(client, agents, db_session):
+    from app.llm_quota import QuotaDeferred
+
+    run = advance(client, create(client))
+    agents["run_skill_gap_agent"].side_effect = QuotaDeferred(10)
+    waiting = advance(client, run)
+    assert waiting["status"] == "waiting"
+    assert waiting["checkpoint_id"] == run["checkpoint_id"]
+    assert advance(client, waiting)["status"] == "waiting"
+    assert agents["run_skill_gap_agent"].call_count == 1
+    row = db_session.get(AnalysisRun, run["id"])
+    assert row.automatic_retries == 0
+    row.retry_at = datetime.now(UTC) - timedelta(seconds=1)
+    db_session.commit()
+    agents["run_skill_gap_agent"].side_effect = None
+    assert advance(client, waiting)["completed_steps"] == ["job_analysis", "skill_gaps"]
+    agents["run_job_matching_agent"].assert_called_once()
+
+
+def test_deadline_requires_explicit_restart(client, agents, db_session):
+    run = advance(client, create(client))
+    row = db_session.get(AnalysisRun, run["id"])
+    row.deadline_at = datetime.now(UTC) - timedelta(seconds=1)
+    db_session.commit()
+    expired = advance(client, run)
+    assert expired["status"] == "failed"
+    assert "time window ended" in expired["error"]
+    agents["run_skill_gap_agent"].assert_not_called()
+    resumed = client.post(
+        f"/api/analysis-runs/{run['id']}/resume",
+        json={
+            "checkpoint_id": expired["checkpoint_id"],
+            "restart_deadline": True,
+        },
+    ).json()
+    assert resumed["completed_steps"] == ["job_analysis", "skill_gaps"]
+    agents["run_job_matching_agent"].assert_called_once()
+
+
+def test_wait_beyond_deadline_stops_without_retry(client, agents):
+    from app.llm_quota import QuotaDeferred
+
+    agents["run_job_matching_agent"].side_effect = QuotaDeferred(3600)
+    failed = advance(client, create(client))
+    assert failed["status"] == "failed"
+    assert "time window ended" in failed["error"]
+
+
+def test_transient_retry_budget_is_bounded(client, agents, db_session, monkeypatch):
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "analysis_max_automatic_retries", 1)
+    agents["run_job_matching_agent"].side_effect = RateLimitError(
+        "busy",
+        response=httpx.Response(
+            429, request=httpx.Request("POST", "https://provider.example")
+        ),
+        body={},
+    )
+    waiting = advance(client, create(client))
+    assert waiting["status"] == "waiting"
+    row = db_session.get(AnalysisRun, waiting["id"])
+    row.retry_at = datetime.now(UTC) - timedelta(seconds=1)
+    db_session.commit()
+    assert advance(client, waiting)["status"] == "failed"
 
 
 def test_users_cannot_read_or_resume_other_runs(client, agents, other_user, as_user):
@@ -282,6 +380,7 @@ def test_migration_preserves_existing_users_and_can_downgrade(
 
     engine = isolated_database
     url = engine.url.render_as_string(hide_password=False)
+    schema = engine.get_execution_options()["schema_translate_map"][None]
     monkeypatch.setattr(settings, "database_url", url)
     # Alembic's CLI logging setup must not disable pytest's existing loggers.
     monkeypatch.setattr("logging.config.fileConfig", lambda *args, **kwargs: None)
@@ -299,14 +398,15 @@ def test_migration_preserves_existing_users_and_can_downgrade(
             )
         command.upgrade(config, "head")
         command.check(config)
-        assert "analysis_checkpoints" in inspect(engine).get_table_names()
-        assert "email_otps" not in inspect(engine).get_table_names()
+        assert "analysis_checkpoints" in inspect(engine).get_table_names(schema=schema)
+        assert "email_otps" not in inspect(engine).get_table_names(schema=schema)
         assert "password_hash" not in {
-            column["name"] for column in inspect(engine).get_columns("users")
+            column["name"]
+            for column in inspect(engine).get_columns("users", schema=schema)
         }
         with Session(engine) as db:
             assert db.query(User).filter_by(email="existing@example.com").count() == 1
         command.downgrade(config, "a1b2c3d4e5f6")
-        assert "analysis_runs" not in inspect(engine).get_table_names()
+        assert "analysis_runs" not in inspect(engine).get_table_names(schema=schema)
     finally:
         engine.dispose()

@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "split_unit": "resume identity; no resume IDs shared across splits",
+  "labels_status": "synthetic assistant-authored; independent human review pending",
+  "sha256": {
+    "dev": {
+      "resumes.json": "e4c194b0fc601986cc750317d70a0fcc1a851ba0d1ef65fed8d89f369329fb6e",
+      "labels.json": "ee8c6e3fe43bf337c6de8a199aa7534319c710850a81d0f47f436cdfe6e43f8d",
+      "retrieval_queries.json": "6f3423272141ee9e7cfa9a1511ca980e544c8b1d29a2c2e1a06495d87101a674",
+      "corpus.json": "1e2ac6cf0591a9de6866b6311274dbb2e1ca17f1467b3afc22c37669bb7a2e95"
+    },
+    "test": {
+      "resumes.json": "df3f4fd5466ea281197fa390d2e58b15a5e3c2fdf7e6e75e3703c8afdff2428a",
+      "labels.json": "e968f4324e0cda7deb72aab804e7c2bfc7dc9828b4c6ea09ec92ae368ce2f0e7",
+      "retrieval_queries.json": "09ba512660b5cb20b357022c59672bf321e5bcfe2b9864a4b2e997454f3fa9c2",
+      "corpus.json": "1e2ac6cf0591a9de6866b6311274dbb2e1ca17f1467b3afc22c37669bb7a2e95"
+    }
+  },
+  "hash_format": "sha256 of file bytes with CRLF normalized to LF; all other bytes preserved"
+}

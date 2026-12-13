@@ -1,6 +1,7 @@
 import asyncio
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
+from groq import RateLimitError
 from sqlalchemy.orm import Session
 
 from app.agents.resume_agent import run_resume_agent
@@ -9,6 +10,7 @@ from app.auth.db import get_db
 from app.auth.dependencies import get_current_user
 from app.auth.models import User
 from app.config import settings
+from app.llm_quota import QuotaDeferred
 from app.models.schemas import ResumeAnalysisResponse
 from app.rag.vector_store import add_document, delete_user_documents
 from app.rate_limit import limiter
@@ -50,6 +52,19 @@ async def upload_resume(
 
     try:
         profile = await asyncio.to_thread(run_resume_agent, text)
+    except QuotaDeferred as exc:
+        raise HTTPException(
+            status_code=429,
+            detail="The AI service is busy. Please retry after the indicated delay.",
+            headers={"Retry-After": str(exc.retry_after_seconds)},
+        ) from exc
+    except RateLimitError as exc:
+        delay = exc.response.headers.get("retry-after")
+        raise HTTPException(
+            status_code=429,
+            detail="The AI service is temporarily at its usage limit. Please retry later.",
+            headers={"Retry-After": delay} if delay else None,
+        ) from exc
     except Exception as exc:
         raise HTTPException(
             status_code=502, detail=f"Resume parsing failed: {exc}"

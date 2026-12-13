@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.schema import CreateSchema, DropSchema
@@ -24,15 +24,22 @@ TEST_DB_URL = Settings._normalize_db_url(
 def _schema_engine():
     schema = f"pathwise_test_{uuid4().hex}"
     url = make_url(TEST_DB_URL).update_query_dict(
-        {"options": f"-csearch_path={schema}"}
+        {"options": f"-csearch_path={schema},public"}
     )
-    return schema, create_engine(url, pool_pre_ping=True)
+    return schema, create_engine(
+        url,
+        pool_pre_ping=True,
+        execution_options={"schema_translate_map": {None: schema}},
+    )
 
 
 @contextmanager
 def _temporary_schema(schema, database_engine):
     with database_engine.begin() as connection:
         connection.execute(CreateSchema(schema))
+        connection.execute(
+            text("CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public")
+        )
     try:
         yield database_engine
     finally:
@@ -115,6 +122,12 @@ def _reset_rate_limits():
 
     limiter.reset()
     yield
+
+
+@pytest.fixture(autouse=True)
+def _disable_real_provider_admission(monkeypatch):
+    # Scheduler integration tests opt in with their own isolated session factory.
+    monkeypatch.setattr(settings, "quota_enabled", False)
 
 
 @pytest.fixture()

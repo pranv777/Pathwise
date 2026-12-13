@@ -5,6 +5,9 @@
 !**/.env.example
 /Google_OAuth_Client.json
 client_secret*.json
+/api_key.txt
+/benchmark-tokens.txt
+.coverage
 
 # Python
 __pycache__/
@@ -25,6 +28,7 @@ frontend/test-results/
 coverage/
 
 # Generated application data
+# Legacy vector data; reindex into PostgreSQL before removing locally.
 /backend/data/chroma/
 /backend/data/uploads/
 /backend/data/*.db

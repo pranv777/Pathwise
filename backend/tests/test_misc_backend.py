@@ -31,14 +31,14 @@ def test_ingest_adds_every_seed_document(tmp_path, monkeypatch):
 
 def test_seed_if_empty_skips_a_populated_store():
     store = MagicMock()
-    store._collection.count.return_value = 7
+    store.count_shared.return_value = 7
     with patch("app.rag.ingest.get_store", return_value=store):
         assert ingest.seed_if_empty() == {"skipped": True, "existing_chunks": 7}
 
 
 def test_seed_if_empty_seeds_an_empty_store():
     store = MagicMock()
-    store._collection.count.return_value = 0
+    store.count_shared.return_value = 0
     with (
         patch("app.rag.ingest.get_store", return_value=store),
         patch("app.rag.ingest.ingest_seed_kb", return_value={"ingested": 1}) as seed,
@@ -49,7 +49,7 @@ def test_seed_if_empty_seeds_an_empty_store():
 
 def _run_lifespan():
     async def go():
-        async with main.lifespan(main.app):
+        async with main.app.router.lifespan_context(main.app):
             pass
 
     asyncio.run(go())

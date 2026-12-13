@@ -8,11 +8,10 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --no-cache-dir --timeout 180 --retries 10 -r requirements.txt
 
 COPY . .
 RUN useradd -m app \
-    && mkdir -p /app/data/chroma \
     && chown -R app:app /app
 USER app
 

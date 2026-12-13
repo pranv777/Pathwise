@@ -21,6 +21,7 @@ from typing import Any, TypeVar
 
 from app.admin.models import AgentRun
 from app.auth.db import SessionLocal
+from app.llm_quota import QuotaDeferred
 
 logger = logging.getLogger("admin.tracking")
 F = TypeVar("F", bound=Callable[..., Any])
@@ -64,6 +65,8 @@ def track(name: str, kind: str = "agent") -> Callable[[F], F]:
                 try:
                     result = await fn(*args, **kwargs)
                 except BaseException as exc:
+                    if isinstance(exc, QuotaDeferred):
+                        raise
                     await asyncio.to_thread(
                         _record, kind, name, started, type(exc).__name__
                     )
@@ -80,6 +83,8 @@ def track(name: str, kind: str = "agent") -> Callable[[F], F]:
             try:
                 result = fn(*args, **kwargs)
             except BaseException as exc:
+                if isinstance(exc, QuotaDeferred):
+                    raise
                 _record(kind, name, started, type(exc).__name__)
                 raise
             _record(kind, name, started, "")

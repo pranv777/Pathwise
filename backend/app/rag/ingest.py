@@ -32,8 +32,8 @@ def ingest_seed_kb() -> dict:
 
 
 def seed_if_empty() -> dict:
-    """Seed only when the store is empty (Render's disk is ephemeral)."""
-    existing = get_store()._collection.count()
+    """Seed when the current model has no shared knowledge (resumes don't count)."""
+    existing = get_store().count_shared()
     if existing:
         return {"skipped": True, "existing_chunks": existing}
     return ingest_seed_kb()

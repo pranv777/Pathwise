@@ -54,8 +54,15 @@ export const api = {
   analysisRuns: () => client.get('/analysis-runs'),
   getAnalysisRun: (/** @type {string} */ id) => client.get(`/analysis-runs/${id}`),
   createAnalysisRun: (/** @type {any} */ inputs) => client.post('/analysis-runs', inputs),
-  resumeAnalysisRun: (/** @type {string} */ id, /** @type {string | null} */ checkpoint_id) =>
-    client.post(`/analysis-runs/${id}/resume`, { checkpoint_id }),
+  resumeAnalysisRun: (
+    /** @type {string} */ id,
+    /** @type {string | null} */ checkpoint_id,
+    restartDeadline = false,
+  ) =>
+    client.post(`/analysis-runs/${id}/resume`, {
+      checkpoint_id,
+      ...(restartDeadline ? { restart_deadline: true } : {}),
+    }),
   history: () => client.get('/history'),
   saveHistory: (/** @type {any} */ snapshot) => client.post('/history/snapshot', snapshot),
 

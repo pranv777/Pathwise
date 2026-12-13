@@ -195,14 +195,17 @@ class AnalysisRunRequest(BaseModel):
 
 class AnalysisResumeRequest(BaseModel):
     checkpoint_id: str | None = Field(default=None, max_length=64)
+    restart_deadline: bool = False
 
 
 class AnalysisRunResponse(HistorySnapshot):
     id: str
-    status: Literal["ready", "running", "failed", "completed"]
+    status: Literal["ready", "running", "waiting", "failed", "completed"]
     next_step: str | None
     completed_steps: list[str]
     checkpoint_id: str | None
     error: str
+    retry_after_seconds: int | None = None
+    deadline_at: datetime | None = None
     created_at: datetime
     updated_at: datetime

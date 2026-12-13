@@ -88,7 +88,7 @@ def test_account_survives_if_vectors_cannot_be_deleted(client, db_session, linke
     with (
         patch(
             "app.api.routes_account.delete_user_documents",
-            side_effect=RuntimeError("chroma down"),
+            side_effect=RuntimeError("database down"),
         ),
         pytest.raises(RuntimeError),
     ):

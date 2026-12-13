@@ -1,0 +1,3 @@
+# Keep frozen benchmark data identical across Windows and Linux checkouts.
+backend/evaluation/data/challenge_v2/**/*.json text eol=lf
+backend/evaluation/data/challenge_v2/*.json text eol=lf

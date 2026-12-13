@@ -63,6 +63,7 @@ def test_groq_model_is_built_with_the_configured_options(monkeypatch):
     assert created[0]["temperature"] == 0.4
     assert created[0]["api_key"].get_secret_value() == "k"
     assert created[0]["model"] == settings.groq_model
+    assert created[0]["max_retries"] == 0
 
 
 def test_gemini_model_is_built_with_the_configured_options(monkeypatch):
@@ -105,6 +106,7 @@ def _runnable(result):
 
 
 def test_structured_call_accepts_instances_and_dicts(monkeypatch):
+    monkeypatch.setattr(settings, "llm_provider", "gemini")
     instance = JobMatchOut(**GOOD)
     monkeypatch.setattr(structured, "get_llm", lambda t: _runnable(instance))
     assert structured._call_structured(JobMatchOut, [], 0.2) is instance
@@ -113,6 +115,7 @@ def test_structured_call_accepts_instances_and_dicts(monkeypatch):
 
 
 def test_structured_call_rejects_a_missing_result(monkeypatch):
+    monkeypatch.setattr(settings, "llm_provider", "gemini")
     monkeypatch.setattr(structured, "get_llm", lambda t: _runnable(None))
     with pytest.raises(structured.StructuredOutputError):
         structured._call_structured(JobMatchOut, [], 0.2)

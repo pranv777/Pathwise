@@ -1,4 +1,4 @@
-"""Plain schemas handed to the LLM via with_structured_output()."""
+"""Schemas for provider-native JSON responses and local Pydantic validation."""
 
 from pydantic import BaseModel, Field
 

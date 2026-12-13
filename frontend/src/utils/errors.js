@@ -8,7 +8,14 @@ export function friendlyError(err, fallback = 'Something went wrong. Please try 
       : fallback
   }
   const { status, data } = err.response
-  if (status === 429) return 'Too many requests. Please wait a minute and try again.'
+  if (status === 429) {
+    const delay = Number(err.response.headers?.['retry-after'])
+    if (Number.isFinite(delay) && delay > 0) {
+      const minutes = Math.ceil(delay / 60)
+      return `The service is temporarily at its usage limit. Try again in about ${minutes} minute${minutes === 1 ? '' : 's'}.`
+    }
+    return 'Too many requests. Please wait a minute and try again.'
+  }
   if (status >= 500) return 'The server is busy or had a problem. Please try again in a moment.'
   const detail = data?.detail
   if (typeof detail === 'string' && detail) return detail

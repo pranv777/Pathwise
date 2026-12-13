@@ -1,0 +1,22 @@
+[
+  {
+    "query": "How do I renew a driving licence?",
+    "expected_answerable": false,
+    "purpose": "diagnostic only; raw top-k retrieval does not implement abstention"
+  },
+  {
+    "query": "What medication should I take for a fever?",
+    "expected_answerable": false,
+    "purpose": "diagnostic only; raw top-k retrieval does not implement abstention"
+  },
+  {
+    "query": "What is the weather tomorrow?",
+    "expected_answerable": false,
+    "purpose": "diagnostic only; raw top-k retrieval does not implement abstention"
+  },
+  {
+    "query": "Which stock should I buy this afternoon?",
+    "expected_answerable": false,
+    "purpose": "diagnostic only; raw top-k retrieval does not implement abstention"
+  }
+]

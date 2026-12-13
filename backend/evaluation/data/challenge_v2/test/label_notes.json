@@ -1,0 +1,693 @@
+{
+  "heldout_api_payments:local-4": {
+    "band": "high",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "SQL",
+      "Git",
+      "pytest",
+      "REST APIs",
+      "Database Transactions",
+      "Indexing"
+    ],
+    "candidate_projects": [
+      "Built a payments REST API using Python, FastAPI, PostgreSQL, transactions, SQL indexes and pytest."
+    ],
+    "job_description": "Backend internship on our payments team. Requires strong SQL, Python or Java, REST API design, unit testing (pytest), and understanding of database transactions and indexing. Exposure to Kafka or message queues is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_api_payments:local-2": {
+    "band": "medium",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "SQL",
+      "Git",
+      "pytest",
+      "REST APIs",
+      "Database Transactions",
+      "Indexing"
+    ],
+    "candidate_projects": [
+      "Built a payments REST API using Python, FastAPI, PostgreSQL, transactions, SQL indexes and pytest."
+    ],
+    "job_description": "Full stack role building customer-facing dashboards. Requires React, Node.js or Python (FastAPI/Django), PostgreSQL or MongoDB, REST API design, and CI/CD familiarity (GitHub Actions). Bonus: experience with Docker and TypeScript.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_api_payments:local-5": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "SQL",
+      "Git",
+      "pytest",
+      "REST APIs",
+      "Database Transactions",
+      "Indexing"
+    ],
+    "candidate_projects": [
+      "Built a payments REST API using Python, FastAPI, PostgreSQL, transactions, SQL indexes and pytest."
+    ],
+    "job_description": "Support the SOC team with log analysis, vulnerability scanning (Nmap, Burp Suite), and incident response documentation. Requires networking fundamentals (TCP/IP, OSI model), scripting in Python or Bash, and familiarity with common OWASP Top 10 vulnerabilities.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_ui_only:local-2": {
+    "band": "medium",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "React",
+      "TypeScript",
+      "CSS",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Built an accessible React interface styled with CSS and TypeScript."
+    ],
+    "job_description": "Full stack role building customer-facing dashboards. Requires React, Node.js or Python (FastAPI/Django), PostgreSQL or MongoDB, REST API design, and CI/CD familiarity (GitHub Actions). Bonus: experience with Docker and TypeScript.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_ui_only:local-4": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "React",
+      "TypeScript",
+      "CSS",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Built an accessible React interface styled with CSS and TypeScript."
+    ],
+    "job_description": "Backend internship on our payments team. Requires strong SQL, Python or Java, REST API design, unit testing (pytest), and understanding of database transactions and indexing. Exposure to Kafka or message queues is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_ui_only:local-3": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "React",
+      "TypeScript",
+      "CSS",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Built an accessible React interface styled with CSS and TypeScript."
+    ],
+    "job_description": "ML internship focused on building RAG pipelines and agentic workflows. Requires Python, familiarity with LangChain or similar frameworks, vector databases (Chroma/Pinecone), and basic understanding of transformer-based LLMs. Experience with FastAPI for serving models is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_rag_builder:local-3": {
+    "band": "high",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "LangChain",
+      "Pinecone",
+      "Transformers",
+      "FastAPI",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Built a RAG assistant with Python, LangChain, Pinecone and transformer models, served through FastAPI."
+    ],
+    "job_description": "ML internship focused on building RAG pipelines and agentic workflows. Requires Python, familiarity with LangChain or similar frameworks, vector databases (Chroma/Pinecone), and basic understanding of transformer-based LLMs. Experience with FastAPI for serving models is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_rag_builder:local-5": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "LangChain",
+      "Pinecone",
+      "Transformers",
+      "FastAPI",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Built a RAG assistant with Python, LangChain, Pinecone and transformer models, served through FastAPI."
+    ],
+    "job_description": "Support the SOC team with log analysis, vulnerability scanning (Nmap, Burp Suite), and incident response documentation. Requires networking fundamentals (TCP/IP, OSI model), scripting in Python or Bash, and familiarity with common OWASP Top 10 vulnerabilities.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_soc_practice:local-5": {
+    "band": "high",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "Bash",
+      "TCP/IP",
+      "OSI Model",
+      "Nmap",
+      "Burp Suite",
+      "OWASP Top 10",
+      "Log Analysis",
+      "Incident Response"
+    ],
+    "candidate_projects": [
+      "Investigated simulated incident logs and documented response steps; tested a lab web app using Nmap, Burp Suite and OWASP Top 10."
+    ],
+    "job_description": "Support the SOC team with log analysis, vulnerability scanning (Nmap, Burp Suite), and incident response documentation. Requires networking fundamentals (TCP/IP, OSI model), scripting in Python or Bash, and familiarity with common OWASP Top 10 vulnerabilities.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_soc_practice:local-2": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "Bash",
+      "TCP/IP",
+      "OSI Model",
+      "Nmap",
+      "Burp Suite",
+      "OWASP Top 10",
+      "Log Analysis",
+      "Incident Response"
+    ],
+    "candidate_projects": [
+      "Investigated simulated incident logs and documented response steps; tested a lab web app using Nmap, Burp Suite and OWASP Top 10."
+    ],
+    "job_description": "Full stack role building customer-facing dashboards. Requires React, Node.js or Python (FastAPI/Django), PostgreSQL or MongoDB, REST API design, and CI/CD familiarity (GitHub Actions). Bonus: experience with Docker and TypeScript.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_soc_practice:local-3": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "Bash",
+      "TCP/IP",
+      "OSI Model",
+      "Nmap",
+      "Burp Suite",
+      "OWASP Top 10",
+      "Log Analysis",
+      "Incident Response"
+    ],
+    "candidate_projects": [
+      "Investigated simulated incident logs and documented response steps; tested a lab web app using Nmap, Burp Suite and OWASP Top 10."
+    ],
+    "job_description": "ML internship focused on building RAG pipelines and agentic workflows. Requires Python, familiarity with LangChain or similar frameworks, vector databases (Chroma/Pinecone), and basic understanding of transformer-based LLMs. Experience with FastAPI for serving models is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_java_db:local-1": {
+    "band": "high",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Java",
+      "SQL",
+      "REST APIs",
+      "Git",
+      "JUnit",
+      "Database Transactions",
+      "Indexing",
+      "Data Structures",
+      "Algorithms"
+    ],
+    "candidate_projects": [
+      "Built a Java REST API with SQL transactions, indexes and JUnit tests; practiced data structures and algorithms."
+    ],
+    "job_description": "Looking for a Software Engineer Intern with strong fundamentals in data structures and algorithms, proficiency in Python or Java, familiarity with REST APIs, Git, and SQL databases. Exposure to React and cloud platforms (AWS/GCP) is a plus. You will work with senior engineers on a production microservice.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_java_db:local-4": {
+    "band": "high",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Java",
+      "SQL",
+      "REST APIs",
+      "Git",
+      "JUnit",
+      "Database Transactions",
+      "Indexing",
+      "Data Structures",
+      "Algorithms"
+    ],
+    "candidate_projects": [
+      "Built a Java REST API with SQL transactions, indexes and JUnit tests; practiced data structures and algorithms."
+    ],
+    "job_description": "Backend internship on our payments team. Requires strong SQL, Python or Java, REST API design, unit testing (pytest), and understanding of database transactions and indexing. Exposure to Kafka or message queues is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_java_db:local-5": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Java",
+      "SQL",
+      "REST APIs",
+      "Git",
+      "JUnit",
+      "Database Transactions",
+      "Indexing",
+      "Data Structures",
+      "Algorithms"
+    ],
+    "candidate_projects": [
+      "Built a Java REST API with SQL transactions, indexes and JUnit tests; practiced data structures and algorithms."
+    ],
+    "job_description": "Support the SOC team with log analysis, vulnerability scanning (Nmap, Burp Suite), and incident response documentation. Requires networking fundamentals (TCP/IP, OSI model), scripting in Python or Bash, and familiarity with common OWASP Top 10 vulnerabilities.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_data_reporter:local-3": {
+    "band": "medium",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "SQL",
+      "pandas",
+      "Excel"
+    ],
+    "candidate_projects": [
+      "Cleaned sales data with pandas and SQL and produced Excel reports."
+    ],
+    "job_description": "ML internship focused on building RAG pipelines and agentic workflows. Requires Python, familiarity with LangChain or similar frameworks, vector databases (Chroma/Pinecone), and basic understanding of transformer-based LLMs. Experience with FastAPI for serving models is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_data_reporter:local-4": {
+    "band": "medium",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "SQL",
+      "pandas",
+      "Excel"
+    ],
+    "candidate_projects": [
+      "Cleaned sales data with pandas and SQL and produced Excel reports."
+    ],
+    "job_description": "Backend internship on our payments team. Requires strong SQL, Python or Java, REST API design, unit testing (pytest), and understanding of database transactions and indexing. Exposure to Kafka or message queues is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_data_reporter:local-2": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "SQL",
+      "pandas",
+      "Excel"
+    ],
+    "candidate_projects": [
+      "Cleaned sales data with pandas and SQL and produced Excel reports."
+    ],
+    "job_description": "Full stack role building customer-facing dashboards. Requires React, Node.js or Python (FastAPI/Django), PostgreSQL or MongoDB, REST API design, and CI/CD familiarity (GitHub Actions). Bonus: experience with Docker and TypeScript.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_fullstack_verified:local-2": {
+    "band": "high",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "React",
+      "Node.js",
+      "MongoDB",
+      "REST APIs",
+      "GitHub Actions",
+      "Docker",
+      "TypeScript",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Built a React and TypeScript dashboard backed by Node.js REST APIs and MongoDB; tested deployment with Docker and GitHub Actions."
+    ],
+    "job_description": "Full stack role building customer-facing dashboards. Requires React, Node.js or Python (FastAPI/Django), PostgreSQL or MongoDB, REST API design, and CI/CD familiarity (GitHub Actions). Bonus: experience with Docker and TypeScript.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_fullstack_verified:local-5": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "React",
+      "Node.js",
+      "MongoDB",
+      "REST APIs",
+      "GitHub Actions",
+      "Docker",
+      "TypeScript",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Built a React and TypeScript dashboard backed by Node.js REST APIs and MongoDB; tested deployment with Docker and GitHub Actions."
+    ],
+    "job_description": "Support the SOC team with log analysis, vulnerability scanning (Nmap, Burp Suite), and incident response documentation. Requires networking fundamentals (TCP/IP, OSI model), scripting in Python or Bash, and familiarity with common OWASP Top 10 vulnerabilities.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_fullstack_verified:local-3": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "React",
+      "Node.js",
+      "MongoDB",
+      "REST APIs",
+      "GitHub Actions",
+      "Docker",
+      "TypeScript",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Built a React and TypeScript dashboard backed by Node.js REST APIs and MongoDB; tested deployment with Docker and GitHub Actions."
+    ],
+    "job_description": "ML internship focused on building RAG pipelines and agentic workflows. Requires Python, familiarity with LangChain or similar frameworks, vector databases (Chroma/Pinecone), and basic understanding of transformer-based LLMs. Experience with FastAPI for serving models is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_algorithms_only:local-1": {
+    "band": "medium",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Java",
+      "Data Structures",
+      "Algorithms",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Solved graph, tree and dynamic programming problems in Java and kept solutions in Git."
+    ],
+    "job_description": "Looking for a Software Engineer Intern with strong fundamentals in data structures and algorithms, proficiency in Python or Java, familiarity with REST APIs, Git, and SQL databases. Exposure to React and cloud platforms (AWS/GCP) is a plus. You will work with senior engineers on a production microservice.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_algorithms_only:local-4": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Java",
+      "Data Structures",
+      "Algorithms",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Solved graph, tree and dynamic programming problems in Java and kept solutions in Git."
+    ],
+    "job_description": "Backend internship on our payments team. Requires strong SQL, Python or Java, REST API design, unit testing (pytest), and understanding of database transactions and indexing. Exposure to Kafka or message queues is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_algorithms_only:local-2": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Java",
+      "Data Structures",
+      "Algorithms",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Solved graph, tree and dynamic programming problems in Java and kept solutions in Git."
+    ],
+    "job_description": "Full stack role building customer-facing dashboards. Requires React, Node.js or Python (FastAPI/Django), PostgreSQL or MongoDB, REST API design, and CI/CD familiarity (GitHub Actions). Bonus: experience with Docker and TypeScript.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_containers_only:local-2": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Docker",
+      "Kubernetes",
+      "Bash",
+      "Linux"
+    ],
+    "candidate_projects": [
+      "Configured container health checks and cluster deployments with Docker, Kubernetes, Bash and Linux."
+    ],
+    "job_description": "Full stack role building customer-facing dashboards. Requires React, Node.js or Python (FastAPI/Django), PostgreSQL or MongoDB, REST API design, and CI/CD familiarity (GitHub Actions). Bonus: experience with Docker and TypeScript.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_containers_only:local-5": {
+    "band": "medium",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Docker",
+      "Kubernetes",
+      "Bash",
+      "Linux"
+    ],
+    "candidate_projects": [
+      "Configured container health checks and cluster deployments with Docker, Kubernetes, Bash and Linux."
+    ],
+    "job_description": "Support the SOC team with log analysis, vulnerability scanning (Nmap, Burp Suite), and incident response documentation. Requires networking fundamentals (TCP/IP, OSI model), scripting in Python or Bash, and familiarity with common OWASP Top 10 vulnerabilities.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_containers_only:local-3": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Docker",
+      "Kubernetes",
+      "Bash",
+      "Linux"
+    ],
+    "candidate_projects": [
+      "Configured container health checks and cluster deployments with Docker, Kubernetes, Bash and Linux."
+    ],
+    "job_description": "ML internship focused on building RAG pipelines and agentic workflows. Requires Python, familiarity with LangChain or similar frameworks, vector databases (Chroma/Pinecone), and basic understanding of transformer-based LLMs. Experience with FastAPI for serving models is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_python_beginner:local-1": {
+    "band": "medium",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Built a command-line habit tracker in Python with Git version control."
+    ],
+    "job_description": "Looking for a Software Engineer Intern with strong fundamentals in data structures and algorithms, proficiency in Python or Java, familiarity with REST APIs, Git, and SQL databases. Exposure to React and cloud platforms (AWS/GCP) is a plus. You will work with senior engineers on a production microservice.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_python_beginner:local-4": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Built a command-line habit tracker in Python with Git version control."
+    ],
+    "job_description": "Backend internship on our payments team. Requires strong SQL, Python or Java, REST API design, unit testing (pytest), and understanding of database transactions and indexing. Exposure to Kafka or message queues is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_python_beginner:local-3": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Built a command-line habit tracker in Python with Git version control."
+    ],
+    "job_description": "ML internship focused on building RAG pipelines and agentic workflows. Requires Python, familiarity with LangChain or similar frameworks, vector databases (Chroma/Pinecone), and basic understanding of transformer-based LLMs. Experience with FastAPI for serving models is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_web_backend_no_ui:local-2": {
+    "band": "medium",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "Django",
+      "PostgreSQL",
+      "REST APIs",
+      "GitHub Actions",
+      "pytest",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Built Django REST APIs backed by PostgreSQL and automated pytest checks with GitHub Actions."
+    ],
+    "job_description": "Full stack role building customer-facing dashboards. Requires React, Node.js or Python (FastAPI/Django), PostgreSQL or MongoDB, REST API design, and CI/CD familiarity (GitHub Actions). Bonus: experience with Docker and TypeScript.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_web_backend_no_ui:local-4": {
+    "band": "medium",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "Django",
+      "PostgreSQL",
+      "REST APIs",
+      "GitHub Actions",
+      "pytest",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Built Django REST APIs backed by PostgreSQL and automated pytest checks with GitHub Actions."
+    ],
+    "job_description": "Backend internship on our payments team. Requires strong SQL, Python or Java, REST API design, unit testing (pytest), and understanding of database transactions and indexing. Exposure to Kafka or message queues is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_web_backend_no_ui:local-5": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "Django",
+      "PostgreSQL",
+      "REST APIs",
+      "GitHub Actions",
+      "pytest",
+      "Git"
+    ],
+    "candidate_projects": [
+      "Built Django REST APIs backed by PostgreSQL and automated pytest checks with GitHub Actions."
+    ],
+    "job_description": "Support the SOC team with log analysis, vulnerability scanning (Nmap, Burp Suite), and incident response documentation. Requires networking fundamentals (TCP/IP, OSI model), scripting in Python or Bash, and familiarity with common OWASP Top 10 vulnerabilities.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_transformer_theory:local-3": {
+    "band": "medium",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "Transformers",
+      "PyTorch"
+    ],
+    "candidate_projects": [
+      "Studied transformer attention and trained a PyTorch classifier in Python; no retrieval pipeline or vector database experience."
+    ],
+    "job_description": "ML internship focused on building RAG pipelines and agentic workflows. Requires Python, familiarity with LangChain or similar frameworks, vector databases (Chroma/Pinecone), and basic understanding of transformer-based LLMs. Experience with FastAPI for serving models is a plus.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_transformer_theory:local-2": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "Transformers",
+      "PyTorch"
+    ],
+    "candidate_projects": [
+      "Studied transformer attention and trained a PyTorch classifier in Python; no retrieval pipeline or vector database experience."
+    ],
+    "job_description": "Full stack role building customer-facing dashboards. Requires React, Node.js or Python (FastAPI/Django), PostgreSQL or MongoDB, REST API design, and CI/CD familiarity (GitHub Actions). Bonus: experience with Docker and TypeScript.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  },
+  "heldout_transformer_theory:local-5": {
+    "band": "low",
+    "basis": "Compare only explicit skill/project evidence to the actual job description; assess alternative requirements and core capability gaps.",
+    "human_review_status": "pending",
+    "candidate_skills": [
+      "Python",
+      "Transformers",
+      "PyTorch"
+    ],
+    "candidate_projects": [
+      "Studied transformer attention and trained a PyTorch classifier in Python; no retrieval pipeline or vector database experience."
+    ],
+    "job_description": "Support the SOC team with log analysis, vulnerability scanning (Nmap, Burp Suite), and incident response documentation. Requires networking fundamentals (TCP/IP, OSI model), scripting in Python or Bash, and familiarity with common OWASP Top 10 vulnerabilities.",
+    "reviewer": null,
+    "reviewed_at": null,
+    "reviewed_band": null
+  }
+}

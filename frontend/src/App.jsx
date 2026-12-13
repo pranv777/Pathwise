@@ -16,6 +16,7 @@ import Landing from './components/Landing.jsx'
 import AdminApp from './admin/AdminApp.jsx'
 import api from './api/client.js'
 import { friendlyError } from './utils/errors.js'
+import { continuePreparation } from './utils/workflow.js'
 
 function useHash() {
   const [hash, setHash] = useState(() => window.location.hash)
@@ -269,7 +270,9 @@ function Dashboard({ user, onLogout }) {
     setAnalysisStage(
       run.status === 'completed'
         ? 'Preparation plan saved'
-        : `${run.completed_steps.length} of 4 stages saved. ${stages[run.next_step]}`,
+        : run.status === 'waiting'
+          ? `${run.completed_steps.length} of 4 stages saved. Waiting for the service; your plan will continue automatically…`
+          : `${run.completed_steps.length} of 4 stages saved. ${stages[run.next_step]}`,
     )
   }
 
@@ -306,24 +309,18 @@ function Dashboard({ user, onLogout }) {
           : (await api.createAnalysisRun(workflowRequest.current)).data
       if (!current()) return
       applyWorkflow(saved)
-      for (let step = 0; step < 4 && saved.status !== 'completed'; step += 1) {
-        if (saved.status === 'running') {
-          setError('This step is still running. Resume shortly to check saved progress.')
-          return
-        }
-        const res = await api.resumeAnalysisRun(saved.id, saved.checkpoint_id)
-        if (!current()) return
-        saved = res.data
-        applyWorkflow(saved)
-        if (saved.status === 'failed') {
-          setError(saved.error)
-          return
-        }
-      }
+      saved = await continuePreparation(api, saved, {
+        onUpdate: applyWorkflow,
+        isCurrent: current,
+        restartDeadline: resume,
+      })
+      if (current() && saved?.status === 'failed') setError(saved.error)
     } catch (err) {
       if (!current()) return
       setAnalysisFailed(true)
-      setError(friendlyError(err, 'The workflow paused. Resume to recover saved progress.'))
+      setError(
+        friendlyError(err, err.message || 'The workflow paused. Resume to recover saved progress.'),
+      )
     } finally {
       if (current()) setMatchLoading(false)
     }

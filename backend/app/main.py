@@ -53,6 +53,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
+    lifespan=lifespan,
     title="Pathwise API",
     description="Agentic AI backend: Resume, Job Matching, Skill Gap, "
     "Learning, Interview and Orchestrator agents, backed by RAG + MCP.",
