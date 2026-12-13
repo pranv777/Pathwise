@@ -4,6 +4,10 @@ The original 27 resumes and 82 match labels are development/regression data beca
 their results have already informed implementation changes. Their contents are
 preserved. The new test split contains 12 different synthetic profiles, 35 labeled
 pairs, and 24 fresh retrieval queries. Input hashes are frozen in split_manifest.json.
+SHA-256 hashes use file bytes with CRLF line endings normalized to LF, so Windows
+and Linux checkouts produce the same fingerprint. Other byte changes, including
+JSON formatting changes, still invalidate a frozen hash. The manifest's original
+Windows byte hashes were converted to this format without changing dataset content.
 No resume identity occurs in both splits. Do not tune prompts or thresholds on test.
 
 The shared retrieval corpus has 25 source documents: the original 13 plus 12
