@@ -3,7 +3,31 @@ covered in test_profile.py)."""
 
 from unittest.mock import patch
 
+import httpx
+from groq import RateLimitError
+
 from app.models.schemas import StudentProfile
+
+
+def test_provider_quota_returns_retry_after_without_deleting_existing_resume(client):
+    error = RateLimitError(
+        "private account information",
+        response=httpx.Response(
+            429,
+            headers={"retry-after": "430"},
+            request=httpx.Request("POST", "https://provider.example"),
+        ),
+        body={},
+    )
+    with (
+        patch("app.api.routes_resume.run_resume_agent", side_effect=error),
+        patch("app.api.routes_resume.delete_user_documents") as delete,
+    ):
+        response = _upload(client, "cv.txt", b"Python developer")
+    assert response.status_code == 429
+    assert response.headers["retry-after"] == "430"
+    assert "private account information" not in response.text
+    delete.assert_not_called()
 
 
 def _upload(client, name, data, content_type="text/plain"):

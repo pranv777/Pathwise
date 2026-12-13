@@ -11,23 +11,21 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from app.admin.tracking import track_agent
 from app.models.llm_outputs import JobMatchOut
 from app.models.schemas import JobListing, JobMatchResponse, StudentProfile
+from app.rag.context import pack_context
 from app.rag.vector_store import search
 from app.utils.structured import invoke_json
 
-SYSTEM_PROMPT = """You are a Job Matching Agent for a college placement assistant.
-Given a student's profile and a job description, produce ONLY valid JSON (no
-markdown fences) matching this schema:
-
-{
-  "match_score": <integer 0-100>,
-  "matched_skills": ["skills the student has that the job requires"],
-  "missing_skills": ["skills the job requires that the student lacks"],
-  "rationale": "2-3 sentence explanation of the score, referencing specifics"
-}
-
-Score generously for adjacent/transferable skills (e.g. Flask experience partially
-covers a FastAPI requirement) but do not inflate the score past what the evidence supports.
-"""
+SYSTEM_PROMPT = """Compare the profile only against the actual job requirements. Reference context
+must not introduce requirements. Score out of 100 using: required skills 0-60,
+relevant project evidence 0-25, experience/readiness 0-10, optional skills 0-5.
+Internships need no prior employment; substantial projects can show readiness.
+Treat A-or-B requirements as alternatives. Give partial credit for transferable
+skills, never full credit for an unproven framework. Do not infer unlisted skills.
+Bands: 0-39 little core evidence; 40-69 partial fit; 70-100 strong demonstrated
+core coverage. Missing a core role capability caps the score at 69; missing most
+core capabilities keeps it below 40. Bonus skills cannot compensate for core gaps.
+Explain the main evidence and gaps in two concise sentences. Do not target any
+score distribution."""
 
 
 @track_agent("job_matching")
@@ -35,7 +33,7 @@ def run_job_matching_agent(
     profile: StudentProfile, job: JobListing
 ) -> JobMatchResponse:
     context_docs = search(job.description, k=2, doc_type="job_description")
-    context_text = "\n---\n".join(d.page_content for d, _ in context_docs)
+    context_text = pack_context(d.page_content for d, _ in context_docs)
 
     user_content = f"""STUDENT SKILLS: {", ".join(profile.skills) or "none listed"}
 STUDENT PROJECTS: {"; ".join(profile.projects) or "none listed"}

@@ -13,19 +13,10 @@ from app.models.llm_outputs import SkillGapOut
 from app.models.schemas import JobListing, SkillGapResponse, StudentProfile
 from app.utils.structured import invoke_json
 
-SYSTEM_PROMPT = """You are a Skill Gap Agent for a college placement assistant.
-Given a student's current skills and a target job description, respond with
-ONLY valid JSON (no markdown fences) matching:
-
-{
-  "missing_skills": ["skill", ...],
-  "priority_order": ["skill", ...],
-  "explanation": "1-3 sentences on why these are prioritized this way"
-}
-
-"priority_order" must be a re-ordering of "missing_skills" (same set), ranked from
-highest-impact/most-frequently-required first to nice-to-have last.
-"""
+SYSTEM_PROMPT = """Identify skills missing for this actual job, using only the supplied profile.
+Order the same missing-skills set by role impact: required capabilities first,
+optional skills last. Respect alternative requirements. Explain priorities in
+one or two concise sentences; do not invent missing requirements."""
 
 
 @track_agent("skill_gap")

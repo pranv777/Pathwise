@@ -1,0 +1,195 @@
+[
+  {
+    "id": "heldout_api_payments",
+    "text": "SYNTHETIC CANDIDATE 1\nSkills: Python, FastAPI, PostgreSQL, SQL, Git, pytest, REST APIs, Database Transactions, Indexing\nProjects:\nBuilt a payments REST API using Python, FastAPI, PostgreSQL, transactions, SQL indexes and pytest.\nExperience:\nBackend project maintainer",
+    "expected_skills": [
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "SQL",
+      "Git",
+      "pytest",
+      "REST APIs",
+      "Database Transactions",
+      "Indexing"
+    ],
+    "projects": [
+      "Built a payments REST API using Python, FastAPI, PostgreSQL, transactions, SQL indexes and pytest."
+    ],
+    "experience": [
+      "Backend project maintainer"
+    ]
+  },
+  {
+    "id": "heldout_ui_only",
+    "text": "SYNTHETIC CANDIDATE 2\nSkills: React, TypeScript, CSS, Git\nProjects:\nBuilt an accessible React interface styled with CSS and TypeScript.\nExperience:\n",
+    "expected_skills": [
+      "React",
+      "TypeScript",
+      "CSS",
+      "Git"
+    ],
+    "projects": [
+      "Built an accessible React interface styled with CSS and TypeScript."
+    ],
+    "experience": []
+  },
+  {
+    "id": "heldout_rag_builder",
+    "text": "SYNTHETIC CANDIDATE 3\nSkills: Python, LangChain, Pinecone, Transformers, FastAPI, Git\nProjects:\nBuilt a RAG assistant with Python, LangChain, Pinecone and transformer models, served through FastAPI.\nExperience:\n",
+    "expected_skills": [
+      "Python",
+      "LangChain",
+      "Pinecone",
+      "Transformers",
+      "FastAPI",
+      "Git"
+    ],
+    "projects": [
+      "Built a RAG assistant with Python, LangChain, Pinecone and transformer models, served through FastAPI."
+    ],
+    "experience": []
+  },
+  {
+    "id": "heldout_soc_practice",
+    "text": "SYNTHETIC CANDIDATE 4\nSkills: Python, Bash, TCP/IP, OSI Model, Nmap, Burp Suite, OWASP Top 10, Log Analysis, Incident Response\nProjects:\nInvestigated simulated incident logs and documented response steps; tested a lab web app using Nmap, Burp Suite and OWASP Top 10.\nExperience:\nSOC lab trainee",
+    "expected_skills": [
+      "Python",
+      "Bash",
+      "TCP/IP",
+      "OSI Model",
+      "Nmap",
+      "Burp Suite",
+      "OWASP Top 10",
+      "Log Analysis",
+      "Incident Response"
+    ],
+    "projects": [
+      "Investigated simulated incident logs and documented response steps; tested a lab web app using Nmap, Burp Suite and OWASP Top 10."
+    ],
+    "experience": [
+      "SOC lab trainee"
+    ]
+  },
+  {
+    "id": "heldout_java_db",
+    "text": "SYNTHETIC CANDIDATE 5\nSkills: Java, SQL, REST APIs, Git, JUnit, Database Transactions, Indexing, Data Structures, Algorithms\nProjects:\nBuilt a Java REST API with SQL transactions, indexes and JUnit tests; practiced data structures and algorithms.\nExperience:\n",
+    "expected_skills": [
+      "Java",
+      "SQL",
+      "REST APIs",
+      "Git",
+      "JUnit",
+      "Database Transactions",
+      "Indexing",
+      "Data Structures",
+      "Algorithms"
+    ],
+    "projects": [
+      "Built a Java REST API with SQL transactions, indexes and JUnit tests; practiced data structures and algorithms."
+    ],
+    "experience": []
+  },
+  {
+    "id": "heldout_data_reporter",
+    "text": "SYNTHETIC CANDIDATE 6\nSkills: Python, SQL, pandas, Excel\nProjects:\nCleaned sales data with pandas and SQL and produced Excel reports.\nExperience:\n",
+    "expected_skills": [
+      "Python",
+      "SQL",
+      "pandas",
+      "Excel"
+    ],
+    "projects": [
+      "Cleaned sales data with pandas and SQL and produced Excel reports."
+    ],
+    "experience": []
+  },
+  {
+    "id": "heldout_fullstack_verified",
+    "text": "SYNTHETIC CANDIDATE 7\nSkills: React, Node.js, MongoDB, REST APIs, GitHub Actions, Docker, TypeScript, Git\nProjects:\nBuilt a React and TypeScript dashboard backed by Node.js REST APIs and MongoDB; tested deployment with Docker and GitHub Actions.\nExperience:\n",
+    "expected_skills": [
+      "React",
+      "Node.js",
+      "MongoDB",
+      "REST APIs",
+      "GitHub Actions",
+      "Docker",
+      "TypeScript",
+      "Git"
+    ],
+    "projects": [
+      "Built a React and TypeScript dashboard backed by Node.js REST APIs and MongoDB; tested deployment with Docker and GitHub Actions."
+    ],
+    "experience": []
+  },
+  {
+    "id": "heldout_algorithms_only",
+    "text": "SYNTHETIC CANDIDATE 8\nSkills: Java, Data Structures, Algorithms, Git\nProjects:\nSolved graph, tree and dynamic programming problems in Java and kept solutions in Git.\nExperience:\n",
+    "expected_skills": [
+      "Java",
+      "Data Structures",
+      "Algorithms",
+      "Git"
+    ],
+    "projects": [
+      "Solved graph, tree and dynamic programming problems in Java and kept solutions in Git."
+    ],
+    "experience": []
+  },
+  {
+    "id": "heldout_containers_only",
+    "text": "SYNTHETIC CANDIDATE 9\nSkills: Docker, Kubernetes, Bash, Linux\nProjects:\nConfigured container health checks and cluster deployments with Docker, Kubernetes, Bash and Linux.\nExperience:\n",
+    "expected_skills": [
+      "Docker",
+      "Kubernetes",
+      "Bash",
+      "Linux"
+    ],
+    "projects": [
+      "Configured container health checks and cluster deployments with Docker, Kubernetes, Bash and Linux."
+    ],
+    "experience": []
+  },
+  {
+    "id": "heldout_python_beginner",
+    "text": "SYNTHETIC CANDIDATE 10\nSkills: Python, Git\nProjects:\nBuilt a command-line habit tracker in Python with Git version control.\nExperience:\n",
+    "expected_skills": [
+      "Python",
+      "Git"
+    ],
+    "projects": [
+      "Built a command-line habit tracker in Python with Git version control."
+    ],
+    "experience": []
+  },
+  {
+    "id": "heldout_web_backend_no_ui",
+    "text": "SYNTHETIC CANDIDATE 11\nSkills: Python, Django, PostgreSQL, REST APIs, GitHub Actions, pytest, Git\nProjects:\nBuilt Django REST APIs backed by PostgreSQL and automated pytest checks with GitHub Actions.\nExperience:\n",
+    "expected_skills": [
+      "Python",
+      "Django",
+      "PostgreSQL",
+      "REST APIs",
+      "GitHub Actions",
+      "pytest",
+      "Git"
+    ],
+    "projects": [
+      "Built Django REST APIs backed by PostgreSQL and automated pytest checks with GitHub Actions."
+    ],
+    "experience": []
+  },
+  {
+    "id": "heldout_transformer_theory",
+    "text": "SYNTHETIC CANDIDATE 12\nSkills: Python, Transformers, PyTorch\nProjects:\nStudied transformer attention and trained a PyTorch classifier in Python; no retrieval pipeline or vector database experience.\nExperience:\n",
+    "expected_skills": [
+      "Python",
+      "Transformers",
+      "PyTorch"
+    ],
+    "projects": [
+      "Studied transformer attention and trained a PyTorch classifier in Python; no retrieval pipeline or vector database experience."
+    ],
+    "experience": []
+  }
+]

@@ -1,0 +1,196 @@
+[
+  {
+    "id": "challenge_q01",
+    "query": "How do I turn vague project duties into evidence of impact on a one-page CV?",
+    "expected_sources": [
+      "career_guide_resume_writing"
+    ]
+  },
+  {
+    "id": "challenge_q02",
+    "query": "I keep forgetting which companies I contacted. How can alumni help me get noticed?",
+    "expected_sources": [
+      "career_guide_applying_strategy"
+    ]
+  },
+  {
+    "id": "challenge_q03",
+    "query": "Which problem-solving patterns should I rehearse before an internship coding screen?",
+    "expected_sources": [
+      "interview_prep_dsa"
+    ],
+    "doc_type": "interview_prep"
+  },
+  {
+    "id": "challenge_q04",
+    "query": "How should a fresher structure an architecture discussion for a tiny link-shortening service?",
+    "expected_sources": [
+      "interview_prep_system_design_entry_level"
+    ],
+    "doc_type": "interview_prep"
+  },
+  {
+    "id": "challenge_q05",
+    "query": "I need a two-minute story about a disagreement I resolved on a group project.",
+    "expected_sources": [
+      "interview_prep_behavioral"
+    ],
+    "doc_type": "interview_prep"
+  },
+  {
+    "id": "challenge_q06",
+    "query": "How can I explain my motivation for joining the company without sounding generic?",
+    "expected_sources": [
+      "interview_prep_hr_common_questions"
+    ],
+    "doc_type": "interview_prep"
+  },
+  {
+    "id": "challenge_q07",
+    "query": "Suggest a sequence of coding-pattern exercises and a book, with a six-week study horizon.",
+    "expected_sources": [
+      "learning_resource_dsa"
+    ],
+    "doc_type": "learning_resource"
+  },
+  {
+    "id": "challenge_q08",
+    "query": "Where should I study hooks and Python HTTP endpoints using official tutorials?",
+    "expected_sources": [
+      "learning_resource_web_dev"
+    ],
+    "doc_type": "learning_resource"
+  },
+  {
+    "id": "challenge_q09",
+    "query": "I learn service architecture visually. Recommend an entry-level book and tiny projects.",
+    "expected_sources": [
+      "learning_resource_system_design"
+    ],
+    "doc_type": "learning_resource"
+  },
+  {
+    "id": "challenge_q10",
+    "query": "I want a first introduction to image containers, cloud basics and automated builds.",
+    "expected_sources": [
+      "learning_resource_cloud_devops"
+    ],
+    "doc_type": "learning_resource"
+  },
+  {
+    "id": "challenge_q11",
+    "query": "Suggest theory and practical resources for transformer-based agent applications.",
+    "expected_sources": [
+      "learning_resource_ml_ai"
+    ],
+    "doc_type": "learning_resource"
+  },
+  {
+    "id": "challenge_q12",
+    "query": "What fundamentals does an eight-to-twelve-week software engineering placement usually expect?",
+    "expected_sources": [
+      "job_description_template_sde_intern"
+    ],
+    "doc_type": "job_description"
+  },
+  {
+    "id": "challenge_q13",
+    "query": "Which capabilities connect a browser framework, an HTTP backend and data storage for a junior role?",
+    "expected_sources": [
+      "job_description_template_fullstack"
+    ],
+    "doc_type": "job_description"
+  },
+  {
+    "id": "challenge_q14",
+    "query": "Help me quantify project outcomes on my CV and rehearse graph problems for coding screens.",
+    "expected_sources": [
+      "career_guide_resume_writing",
+      "interview_prep_dsa"
+    ]
+  },
+  {
+    "id": "challenge_q15",
+    "query": "I need both a structured conflict story and a concise answer about why I want the role.",
+    "expected_sources": [
+      "interview_prep_behavioral",
+      "interview_prep_hr_common_questions"
+    ],
+    "doc_type": "interview_prep"
+  },
+  {
+    "id": "challenge_q16",
+    "query": "Recommend study material for container images and for algorithm practice.",
+    "expected_sources": [
+      "learning_resource_cloud_devops",
+      "learning_resource_dsa"
+    ],
+    "doc_type": "learning_resource"
+  },
+  {
+    "id": "challenge_q17",
+    "query": "Explain how to approach a small-service design interview and where to learn design fundamentals.",
+    "expected_sources": [
+      "interview_prep_system_design_entry_level",
+      "learning_resource_system_design"
+    ]
+  },
+  {
+    "id": "challenge_q18",
+    "query": "How do I follow up on applications and write stronger project descriptions on my resume?",
+    "expected_sources": [
+      "career_guide_applying_strategy",
+      "career_guide_resume_writing"
+    ],
+    "doc_type": "career_guide"
+  },
+  {
+    "id": "challenge_q19",
+    "query": "I need Python web API tutorials and a separate introduction to language-model agents.",
+    "expected_sources": [
+      "learning_resource_web_dev",
+      "learning_resource_ml_ai"
+    ],
+    "doc_type": "learning_resource"
+  },
+  {
+    "id": "challenge_q20",
+    "query": "What engineering fundamentals should I know, and how should I practice before the technical screen?",
+    "expected_sources": [
+      "job_description_template_sde_intern",
+      "interview_prep_dsa"
+    ]
+  },
+  {
+    "id": "challenge_q21",
+    "query": "My CV bullets say worked on backend. How can I make the outcome measurable?",
+    "expected_sources": [
+      "career_guide_resume_writing"
+    ],
+    "doc_type": "career_guide"
+  },
+  {
+    "id": "challenge_q22",
+    "query": "What is a sensible response structure when an interviewer asks about a missed deadline?",
+    "expected_sources": [
+      "interview_prep_behavioral"
+    ],
+    "doc_type": "interview_prep"
+  },
+  {
+    "id": "challenge_q23",
+    "query": "Which beginner materials cover Docker and build automation, rather than advanced cluster operators?",
+    "expected_sources": [
+      "learning_resource_cloud_devops"
+    ],
+    "doc_type": "learning_resource"
+  },
+  {
+    "id": "challenge_q24",
+    "query": "How do I prepare for a junior systems interview without jumping straight into distributed scale?",
+    "expected_sources": [
+      "interview_prep_system_design_entry_level"
+    ],
+    "doc_type": "interview_prep"
+  }
+]

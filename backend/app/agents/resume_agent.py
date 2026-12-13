@@ -1,7 +1,4 @@
-"""Resume Agent — extracts a structured StudentProfile (skills, education,
-projects, experience, certifications) from raw resume text using Gemini,
-grounded with a JSON-only prompt so the output is reliably parseable.
-"""
+"""Extract a validated StudentProfile using the configured model provider."""
 
 from __future__ import annotations
 
@@ -12,25 +9,11 @@ from app.models.llm_outputs import ResumeOut
 from app.models.schemas import Education, StudentProfile
 from app.utils.structured import invoke_json
 
-SYSTEM_PROMPT = """You are a resume-parsing specialist for a college placement assistant.
-Extract a structured profile from the resume text. Respond with ONLY valid JSON
-matching this exact schema, no markdown fences, no commentary:
-
-{
-  "name": "string",
-  "email": "string",
-  "skills": ["string", ...],
-  "education": [{"institution": "string", "degree": "string", "year": "string"}],
-  "projects": ["one-line description per project", ...],
-  "experience": ["one-line description per role/internship", ...],
-  "certifications": ["string", ...]
-}
-
-Rules:
-- "skills" should be normalized technical skill names (e.g. "React", "PostgreSQL", "Docker"), deduplicated.
-- Infer skills mentioned inside project/experience bullets even if not in a dedicated skills section.
-- If a field is unknown, use an empty string or empty list. Never fabricate details not implied by the text.
-"""
+SYSTEM_PROMPT = """Extract the student's resume into the response schema. Normalize and deduplicate
+technical skill names (React, PostgreSQL, Docker). Include skills evidenced in
+projects or experience. Never invent facts. Use empty strings/lists for unknown
+fields. Education years must be strings. Keep project and experience entries to
+one concise line each."""
 
 
 @track_agent("resume")

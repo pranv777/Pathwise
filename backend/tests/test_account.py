@@ -69,7 +69,7 @@ def test_vector_store_failure_does_not_delete_database_rows(
 
     with patch(
         "app.api.routes_account.delete_user_documents",
-        side_effect=RuntimeError("chroma down"),
+        side_effect=RuntimeError("database down"),
     ):
         try:
             client.delete("/api/me/data")

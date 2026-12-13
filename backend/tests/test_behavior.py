@@ -1,8 +1,6 @@
-import uuid
-
 import pytest
-from langchain_chroma import Chroma
 from langchain_core.embeddings import DeterministicFakeEmbedding
+from sqlalchemy.orm import sessionmaker
 
 from app.auth.models import UserHistory
 from app.rag import vector_store
@@ -10,23 +8,28 @@ from app.utils.llm import extract_json
 
 
 @pytest.fixture()
-def kb(monkeypatch):
-    """Real Chroma (in-memory) with deterministic fake embeddings: no API calls."""
-    store = Chroma(
-        collection_name=f"t_{uuid.uuid4().hex}",
-        embedding_function=DeterministicFakeEmbedding(size=64),
+def kb(monkeypatch, db_session):
+    """Real PostgreSQL/pgvector with deterministic embeddings and no API calls."""
+    store = vector_store.PGVectorStore(
+        embeddings=DeterministicFakeEmbedding(size=64),
+        embedding_model="test-64",
+        session_factory=sessionmaker(bind=db_session.get_bind()),
     )
     monkeypatch.setattr(vector_store, "_store", store)
     return store
 
 
-def test_resume_isolated_per_user(kb):
-    vector_store.add_document("alice python resume " * 30, "a.pdf", "resume", user_id=1)
-    vector_store.add_document("bob java resume " * 30, "b.pdf", "resume", user_id=2)
+def test_resume_isolated_per_user(kb, test_user, other_user):
+    vector_store.add_document(
+        "alice python resume " * 30, "a.pdf", "resume", user_id=test_user.id
+    )
+    vector_store.add_document(
+        "bob java resume " * 30, "b.pdf", "resume", user_id=other_user.id
+    )
     vector_store.add_document("shared career advice " * 30, "kb", "career_guide")
 
-    mine = vector_store.search("resume", k=10, doc_type="resume", user_id=1)
-    assert mine and all(d.metadata["user_id"] == 1 for d, _ in mine)
+    mine = vector_store.search("resume", k=10, doc_type="resume", user_id=test_user.id)
+    assert mine and all(d.metadata["user_id"] == test_user.id for d, _ in mine)
 
     assert (
         vector_store.search("resume", k=10, doc_type="resume") == []
@@ -36,19 +39,23 @@ def test_resume_isolated_per_user(kb):
     assert shared and all(d.metadata["doc_type"] != "resume" for d, _ in shared)
 
 
-def test_resume_reupload_replaces_old(kb):
-    vector_store.add_document("old resume " * 30, "r.pdf", "resume", user_id=1)
-    vector_store.delete_user_documents(1, "resume")
-    vector_store.add_document("new resume " * 30, "r.pdf", "resume", user_id=1)
-    hits = vector_store.search("resume", k=20, doc_type="resume", user_id=1)
+def test_resume_reupload_replaces_old(kb, test_user):
+    vector_store.add_document(
+        "old resume " * 30, "r.pdf", "resume", user_id=test_user.id
+    )
+    vector_store.delete_user_documents(test_user.id, "resume")
+    vector_store.add_document(
+        "new resume " * 30, "r.pdf", "resume", user_id=test_user.id
+    )
+    hits = vector_store.search("resume", k=20, doc_type="resume", user_id=test_user.id)
     assert hits and all("new" in d.page_content for d, _ in hits)
 
 
 def test_seed_ingest_is_idempotent(kb):
     vector_store.add_document("guide text " * 30, "g", "career_guide", stable_ids=True)
-    first = kb._collection.count()
+    first = kb.count_shared()
     vector_store.add_document("guide text " * 30, "g", "career_guide", stable_ids=True)
-    assert kb._collection.count() == first
+    assert kb.count_shared() == first
 
 
 @pytest.mark.parametrize(

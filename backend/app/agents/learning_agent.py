@@ -11,27 +11,15 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from app.admin.tracking import track_agent
 from app.models.llm_outputs import RoadmapOut
 from app.models.schemas import LearningResource, LearningRoadmapResponse
+from app.rag.context import pack_context
 from app.rag.vector_store import search
 from app.utils.structured import invoke_json
 
-SYSTEM_PROMPT = """You are a Learning Recommendation Agent for a college placement assistant.
-You are given a list of missing skills and retrieved reference material describing
-real learning resources. Respond with ONLY valid JSON (no markdown fences):
-
-{
-  "roadmap": [
-    {"skill": "string", "resources": ["resource 1", "resource 2"], "estimated_weeks": <int>}
-  ],
-  "total_estimated_weeks": <int>
-}
-
-Rules:
-- Prefer resources that appear in the retrieved reference material verbatim (by name).
-- If no reference material covers a skill, recommend a well-known, real, official resource
-  (official docs, a widely-known course/book) rather than inventing one.
-- Order the roadmap by learning sequence (foundational skills first).
-- total_estimated_weeks should account for some parallel learning, not a naive sum.
-"""
+SYSTEM_PROMPT = """Create a practical learning roadmap for the missing skills. Prefer the supplied
+reference resources by name. If a skill lacks references, use a real official
+resource or well-known course/book; never invent links. Order foundational skills
+first. Give at most two resources per skill. Estimate realistic weeks per skill;
+the total may account for parallel learning instead of a naive sum."""
 
 
 @track_agent("learning")
@@ -45,9 +33,7 @@ def run_learning_agent(
     for skill in missing_skills:
         docs = search(skill, k=2, doc_type="learning_resource")
         retrieved_chunks.extend(d.page_content for d, _ in docs)
-    retrieved_text = "\n---\n".join(
-        dict.fromkeys(retrieved_chunks)
-    )  # dedupe, keep order
+    retrieved_text = pack_context(retrieved_chunks)
 
     user_content = f"""MISSING SKILLS: {", ".join(missing_skills)}
 ADDITIONAL CONTEXT: {context or "none"}

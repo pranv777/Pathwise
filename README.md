@@ -34,7 +34,7 @@ AI agents, a retrieval (RAG) knowledge base and real MCP tool servers.
 ```
 React (Vite)  ──►  FastAPI  ──►  Agents (LangChain + Groq)
                       │                │
-                      │                ├──►  RAG: Chroma vector store (Gemini embeddings)
+                      │                ├──►  RAG: PostgreSQL/pgvector store (Gemini embeddings)
                       │                └──►  MCP tools: job search, GitHub
                       └──►  PostgreSQL (users, history, saved jobs)
 ```
@@ -65,7 +65,7 @@ React (Vite)  ──►  FastAPI  ──►  Agents (LangChain + Groq)
 | Frontend | React 18, Vite, Tailwind CSS, Vitest, Playwright |
 | Backend | FastAPI, Pydantic, LangChain |
 | AI | Groq `openai/gpt-oss-120b` for the agents (Gemini also supported), Gemini embeddings for RAG |
-| Data | PostgreSQL, SQLAlchemy, Alembic, Chroma |
+| Data | PostgreSQL + pgvector, SQLAlchemy, Alembic |
 | Tools | MCP (FastMCP), Tavily web search, GitHub API |
 | Auth | Google Identity Services, server-side ID-token verification, JWT in an HTTP-only cookie |
 | Deploy | Vercel (frontend), Render (backend), Neon (database) |
@@ -78,9 +78,10 @@ React (Vite)  ──►  FastAPI  ──►  Agents (LangChain + Groq)
 A Google OAuth **Web application** client ID is required for sign-in.
 Tavily and GitHub keys are optional.
 
-PostgreSQL is required for local development and deployment. Set `DATABASE_URL`
+PostgreSQL with the pgvector extension is required for local development and deployment. Set `DATABASE_URL`
 in `backend/.env` to your PostgreSQL connection string. The bundled Compose
-database uses `127.0.0.1:5433` when accessed from the host.
+database uses `127.0.0.1:5433` when accessed from the host. Start it from the
+repository root with `docker compose up -d db` before running migrations.
 
 ### Run locally
 
@@ -149,7 +150,27 @@ Set these in `backend/.env` (see `.env.example` for the full list):
 | `DATABASE_URL` | Required PostgreSQL URL, such as `postgresql+psycopg://user:password@localhost:5432/pathwise` |
 | `CORS_ORIGINS` | Frontend URL(s), no localhost in production |
 | `GOOGLE_CLIENT_ID` | Google OAuth Web application client ID, required for sign-in |
+| `GROQ_STRUCTURED_OUTPUT` | `json_schema` (default) for strict native output; `json_object` for models without strict-schema support |
+| `LLM_MAX_ATTEMPTS`, `LLM_RETRY_MAX_WAIT_SECONDS` | Bounded model-request attempts (default 2) and maximum accepted Retry-After delay (default 60 seconds) |
 | `TAVILY_API_KEY`, `GITHUB_TOKEN` | Optional: live job search, higher GitHub limits |
+
+Structured Groq calls bind the native `response_format` directly and validate the
+returned JSON with Pydantic. Nested objects disallow extra fields and require all
+declared fields. This bypasses the older LangChain function-calling fallback.
+The Groq SDK's own retries are disabled so the application owns one retry budget.
+Recognized output-generation errors, temporary connection/server failures and
+rate limits can retry; permanent request/auth errors and refusals do not. A
+Retry-After value beyond the configured wait budget is surfaced immediately rather
+than retried too early. Provider failures are counted separately from parse errors.
+Strict schema adherence does not guarantee accurate extracted facts or match scores.
+Resume uploads return HTTP 429 and the provider's Retry-After header when the AI
+quota is reached. The UI uses that delay in its retry guidance. Preparation plans
+retain completed checkpoints and explain that the user can resume after quota
+recovers, without exposing provider account details.
+
+Shared retrieval queries use a bounded cache of 256 embedding vectors per store.
+Private user-scoped searches bypass it; every search still reads current documents
+from PostgreSQL, so cache hits do not preserve deleted or outdated result sets.
 
 **Free-tier limits:** Groq's free plan allows about 30 requests a minute and
 8,000 tokens a minute for `gpt-oss-120b`. The app keeps prompts small and
@@ -171,13 +192,132 @@ the end-to-end tests with `npx playwright install chromium`.
 
 Backend tests use PostgreSQL and create temporary schemas to isolate test data.
 They use `TEST_DATABASE_URL` when set and otherwise use `DATABASE_URL`. The test
-database user needs permission to create schemas. Temporary test schemas are
+database needs pgvector installed, and the test user needs permission to create
+schemas and enable the `vector` extension. Temporary test schemas are
 removed after the test session.
 
 GitHub Actions runs all of these, plus migration checks and Docker builds, on
 every pull request.
 
+### AI evaluation
+
+From `backend`, run `python -m evaluation.run_eval --repeats 3 --k 3` to
+write JSON and Markdown reports under `evaluation/results/`. Evaluation requires
+a migrated PostgreSQL database and real API credentials; it makes live AI calls.
+
+The main retrieval Hit Rate@K and MRR include all queries, with empty/error results
+counted as zero. Fields ending in `_nonempty` show quality only for queries that
+returned results. The retrieval layer returns an empty list for both a genuine
+empty result and a retrieval error, so the report does not distinguish those cases.
+
+Skill precision and recall are macro averages over every resume attempt, assigning
+zero to failed attempts. Band accuracy counts failed matching attempts as
+incorrect. Fields ending in `_successful` show quality on completed calls only.
+Reports include resume/match attempts, successes, failures, and success rates;
+these count API and execution failures as well as invalid model output. Parse
+failure metrics describe output parsing specifically. Score-consistency metrics
+use pairs with at least two successful scores and report the number of such pairs.
+Metrics with no eligible samples are `null`.
+
+Run `python -m pytest evaluation/tests -q` for the metric-calculation tests, which
+mock AI and retrieval calls and do not require database access or API credentials.
+
+For the reproducible resume-claim benchmark, point `DATABASE_URL` at an isolated,
+migrated pgvector database and run these commands from `backend`:
+
+```bash
+python -m evaluation.resume_benchmark --phase quality --output evaluation/results/resume_benchmark.json
+python -m evaluation.workflow_benchmark --output evaluation/results/resume_benchmark.json --cases 6 --cooldown 30
+python -m evaluation.benchmark_report evaluation/results/resume_benchmark.json evaluation/results/resume_benchmark.md
+```
+
+The quality run makes live API calls, saves each case incrementally, records input
+fingerprints, and compares vector retrieval with a fixed TF-IDF keyword baseline.
+The workflow run starts a temporary local HTTP server and uses real synthetic-user
+JWT authentication, uploads, agents and persisted checkpoints. It runs the first
+six resume cases at concurrency one and two, without replacing failed outcomes.
+These small local samples do not establish production capacity or deployed p95.
+Keep the synthetic/manual-review status of the labels explicit in any claims.
+
+`evaluation/data/challenge_v2/` adds disjoint development/test profile groups,
+multi-source questions, a 25-document evaluation corpus with distractors, frozen
+input fingerprints and a human-review template. New candidate labels are
+assistant-authored and **not independently human validated**. Production seed
+knowledge and the original regression benchmark are unchanged. Run the challenge
+retrieval separately with:
+
+```bash
+python -m evaluation.resume_benchmark --phase retrieval --dataset evaluation/data/challenge_v2/test --output evaluation/results/challenge_retrieval.json
+```
+
+Use `--phase quality` with the same dataset argument for the candidate test's AI
+metrics after its labels have been reviewed. Do not tune prompts on that test set.
+For more workflow samples, `--cases 10 --repeats 3 --concurrency 1 2` produces
+30 attempts per cohort; use an API quota appropriate to the workload. Reports
+retain failed attempts and distinguish local smoke measurements from deployed
+capacity or production-p95 claims.
+
+To retry only confirmed quota-failed workflow scenarios without repeating quality
+evaluation or previously successful scenarios, use a new output file:
+
+```bash
+python -m evaluation.retry_workflows --source evaluation/results/resume_benchmark_improved_20261212.json --output evaluation/results/workflow_retries.json --cooldown 60
+```
+
+Point `DATABASE_URL` at an isolated, migrated benchmark database first. The retry
+report keeps the original attempts unchanged, records retry-only latency, and
+separately reports eventual scenario coverage and success across all attempts.
+If the earlier temporary database was removed, selected scenarios restart end to
+end; their old checkpoint state cannot be recovered from timing logs. Reusing an
+interrupted retry output skips cases already recorded in that retry pass.
+
 ## Deployment
+
+### Workflow capacity changes and measurement
+
+Recent local changes must be pushed and deployed before running the new production
+benchmark. Confirm both Render and Vercel show the intended commit. The backend
+Docker startup runs `alembic upgrade head`, including the new shared quota table
+and workflow retry/deadline fields. Wait for the backend to become healthy.
+
+Groq requests reserve estimated tokens in PostgreSQL before execution and reconcile
+the reservation with actual usage. All workers sharing this database coordinate
+their minute/day token and request budgets. Set the quota variables in
+`backend/.env.example` to the limits of your account. This controls admission; it
+does not increase the provider's quota. Other applications using the same Groq
+organization are outside this local ledger, so provider 429s still set a shared
+cooldown. The ledger refills conservatively over time; it does not predict the
+provider's daily reset time.
+
+Saved workflows return a waiting state instead of sleeping inside an HTTP request.
+The open browser continues them at the saved retry time, with a default 180-second
+attempt window and bounded transient-error retries. Closing the page stops this
+automatic continuation; the saved plan can be resumed later. Expired attempts
+require an explicit resume and keep completed stages. Prompts, retrieved context,
+and completion budgets are bounded; truncated responses can retry with a larger
+completion budget. Quality scores from earlier reports need remeasurement for
+these changed prompts.
+
+After deployment, use dedicated test accounts and set their session JWTs locally
+in `PATHWISE_BENCHMARK_TOKENS`, one per line. Each concurrent worker needs a
+different account; do not paste tokens into chat, command arguments, or reports.
+A single-account run also accepts `PATHWISE_BENCHMARK_TOKEN`.
+From `backend`, start with a small pilot:
+
+```powershell
+../.venv/Scripts/python.exe -m evaluation.load_workflows --base-url https://pathwise-omega-orcin.vercel.app --deployment YOUR_DEPLOYED_COMMIT --cases 6 --concurrency 1 --output evaluation/results/deployed_workflow_pilot.json
+```
+
+For concurrency 2 or 5, provide that many dedicated-account tokens and change
+`--concurrency`. Increase cases only after reviewing the pilot's quota use; a large
+test may need multiple quota windows. Each output filename must be new. The runner
+reports success rate, success within 20 seconds, and successful/all-attempt p95.
+Resume upload, indexing, all four stages, retry waits, and failures are included;
+Google login and browser rendering are excluded. The first request includes any
+cold start. Fewer than 100 attempts per cohort provide only a provisional p95.
+No new production capacity result has been measured before deployment.
+
+### Hosting configuration
 
 The repo is set up for free-tier hosting: **Neon** for PostgreSQL, **Render**
 for the backend (`render.yaml`, which runs migrations on start) and **Vercel**
@@ -187,6 +327,31 @@ and `CORS_ORIGINS` (your Vercel URL). Note that Render's free tier
 sleeps when idle, so the first request can take about a minute; the app shows a
 banner while it wakes up.
 
+### Vector storage
+
+All document chunks and Gemini embeddings live in the same PostgreSQL database
+as users and application data. Neon supports pgvector; `alembic upgrade head`
+enables the `vector` extension and creates `document_chunks`. For local development,
+use the pgvector-enabled database image in `docker-compose.yml`. An existing
+PostgreSQL 16 Compose volume can be reused; recreate the database container with
+`docker compose up -d db` (keep the volume).
+
+Retrieval uses exact cosine search, filtered by collection, embedding model,
+dimensions, document type, and user ownership. Embeddings survive Render restarts;
+no backend disk or separate vector database is needed. If you change the embedding
+model, reseed the shared knowledge base and re-upload resumes. Evaluation uses a
+unique collection and removes it on normal process exit; it requires migrated
+PostgreSQL and API credentials.
+
+**Upgrading from local Chroma:** install the updated requirements, run
+`alembic upgrade head`, then `python -m app.rag.ingest`. Existing Chroma vectors are
+not imported automatically. Re-upload resumes and any custom administrator KB
+files before discarding the old local data. User accounts, profiles, and history
+remain in PostgreSQL. `CHROMA_PERSIST_DIR` is no longer used; remove it from your
+hosting environment. Existing plain PostgreSQL installations need the pgvector
+extension files installed before running the migration. The database role must
+be allowed to enable the extension (or an administrator must enable it first).
+
 ## Project structure
 
 ```
@@ -194,7 +359,7 @@ backend/
   app/agents/       resume, matching, skill gap, learning, interview, orchestrator
   app/api/          FastAPI routes, one file per resource
   app/mcp_tools/    MCP servers (job search, GitHub) and the client
-  app/rag/          Chroma vector store and ingestion
+  app/rag/          PostgreSQL/pgvector store and ingestion
   app/auth/         Google identity verification, JWT sessions, database models
   app/utils/        LLM client, structured output, text extraction
   alembic/          database migrations

@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Literal, Self
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -25,18 +25,28 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-120b"
     groq_reasoning_effort: Literal["low", "medium", "high"] = "low"
+    groq_structured_output: Literal["json_schema", "json_object"] = "json_schema"
     llm_timeout_seconds: int = 40
 
     github_token: str = ""
     tavily_api_key: str = ""
 
-    chroma_persist_dir: str = str(BASE_DIR / "data" / "chroma")
     knowledge_base_dir: str = str(BASE_DIR / "data" / "knowledge_base")
     seed_on_startup: bool = False
 
     # --- LLM output handling ---
     llm_output_mode: Literal["structured", "legacy"] = "structured"
-    llm_max_attempts: int = 2
+    llm_max_attempts: int = Field(default=2, ge=1, le=4)
+    llm_retry_max_wait_seconds: float = Field(default=60, ge=0, le=120)
+    quota_enabled: bool = True
+    groq_tokens_per_minute: int = Field(default=8000, ge=1)
+    groq_tokens_per_day: int = Field(default=200000, ge=1)
+    groq_requests_per_minute: int = Field(default=30, ge=1)
+    groq_requests_per_day: int = Field(default=1000, ge=1)
+    llm_max_output_tokens: int = Field(default=3072, ge=256, le=16384)
+    analysis_deadline_seconds: int = Field(default=180, ge=20, le=600)
+    analysis_max_automatic_retries: int = Field(default=4, ge=0, le=10)
+    rag_context_max_chars: int = Field(default=3200, ge=500, le=12000)
 
     # --- Auth ---
     google_client_id: str = ""
@@ -102,5 +112,4 @@ class Settings(BaseSettings):
 
 settings = Settings()
 
-for d in (settings.chroma_persist_dir, settings.knowledge_base_dir):
-    Path(d).mkdir(parents=True, exist_ok=True)
+Path(settings.knowledge_base_dir).mkdir(parents=True, exist_ok=True)

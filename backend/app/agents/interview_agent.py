@@ -14,38 +14,17 @@ from app.models.schemas import (
     InterviewQuestion,
     StudentProfile,
 )
+from app.rag.context import pack_context
 from app.rag.vector_store import search
 from app.utils.structured import invoke_json
 
-GENERATE_SYSTEM_PROMPT = """You are an Interview Agent for a college placement assistant.
-Generate role-specific interview questions WITH strong model answers. Respond with ONLY
-valid JSON (no markdown fences):
-
-{
-  "questions": [
-    {
-      "question": "string",
-      "category": "technical|behavioral|system_design",
-      "answer": "a strong, concrete model answer a well-prepared candidate would give"
-    }
-  ]
-}
-
-Rules:
-- Mix categories realistically for the role (mostly technical for engineering roles, with
-  2-3 behavioral questions).
-- Ground technical questions in the retrieved reference material and, if provided, the
-  candidate's own listed skills/projects where relevant.
-- Each "answer" should be genuinely useful and formatted in markdown: use **bold**
-  for key terms, bullet points for multi-part explanations, and short paragraphs.
-  For behavioral questions, format the STAR structure with **Situation**, **Task**,
-  **Action**, **Result** as bold labels. Long enough to demonstrate a strong answer
-  (3-6 sentences or bullets for technical/system_design) — not a one-line summary.
-
-IMPORTANT: Output must be strictly valid JSON. Within any string value, encode
-line breaks as the two characters \\n (backslash-n), never as a literal newline.
-Escape any double-quote characters that appear inside a string value as \\".
-"""
+GENERATE_SYSTEM_PROMPT = """Generate the requested number of role-specific interview questions with useful
+model answers. Use mostly technical questions plus a few behavioral questions.
+Ground technical content in references and the candidate's demonstrated skills
+and projects. Use only categories technical, behavioral, or system_design.
+Keep each answer to 2-3 concise sentences (at most 70 words), preserving the key
+technical explanation. Behavioral answers should concisely follow STAR. Use
+markdown sparingly. Do not invent candidate experience."""
 
 EVALUATE_SYSTEM_PROMPT = """You are an Interview Agent evaluating a candidate's spoken/written
 answer to an interview question. Respond with ONLY valid JSON (no markdown fences):
@@ -65,7 +44,7 @@ def run_interview_generate(
     role: str, profile: StudentProfile | None, num_questions: int = 5
 ) -> InterviewGenerateResponse:
     docs = search(f"{role} interview questions", k=3, doc_type="interview_prep")
-    retrieved_text = "\n---\n".join(d.page_content for d, _ in docs)
+    retrieved_text = pack_context(d.page_content for d, _ in docs)
 
     profile_line = (
         f"CANDIDATE SKILLS: {', '.join(profile.skills)}\nCANDIDATE PROJECTS: {'; '.join(profile.projects)}"

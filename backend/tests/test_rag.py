@@ -16,15 +16,15 @@ def test_add_document_chunks_and_indexes(mock_get_store):
 
 @patch("app.rag.vector_store.get_store")
 def test_search_failure_returns_empty_list(mock_get_store):
-    mock_get_store.side_effect = Exception("chroma down")
+    mock_get_store.side_effect = Exception("database down")
     results = vector_store.search("query")
     assert results == []
 
 
 @patch("app.rag.vector_store.get_store")
-def test_search_uses_and_filter_for_multi_key(mock_get_store):
+def test_search_passes_owner_and_type(mock_get_store):
     mock_store = MagicMock()
     mock_get_store.return_value = mock_store
     vector_store.search("query", doc_type="resume", user_id=1)
     _, kwargs = mock_store.similarity_search_with_relevance_scores.call_args
-    assert kwargs["filter"] == {"$and": [{"doc_type": "resume"}, {"user_id": 1}]}
+    assert kwargs == {"k": 4, "doc_type": "resume", "user_id": 1}

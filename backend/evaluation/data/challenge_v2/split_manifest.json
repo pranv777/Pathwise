@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "split_unit": "resume identity; no resume IDs shared across splits",
+  "labels_status": "synthetic assistant-authored; independent human review pending",
+  "sha256": {
+    "dev": {
+      "resumes.json": "a3fa8aea793a903c9b6f0d8f37236f7254755ef24866a65a6d32ccd169c34c5d",
+      "labels.json": "4663afd472471f64ec690d770c6759e73fe6757856fb17ff25bc7666fd7a4b1d",
+      "retrieval_queries.json": "e20d100c77a712d73f70d976513054cdc3d0e70822052b86e8d378f90678b377",
+      "corpus.json": "9ed8bd54e0af40bcae6d57f2f11bc5972938ad40edb28b28f5d52cf029f1b366"
+    },
+    "test": {
+      "resumes.json": "e4df8609f9dc06da3739c612c9b19671b063820f42881bb8d329ea45dcbd2da7",
+      "labels.json": "f4c12afd7ead465e43ce33cb0b81dda905a8e1e1fafe453e42c788f88d48a3a0",
+      "retrieval_queries.json": "8882972d8011b38358688b14f26515e49328cf25b925d7477d8c14f812288844",
+      "corpus.json": "9ed8bd54e0af40bcae6d57f2f11bc5972938ad40edb28b28f5d52cf029f1b366"
+    }
+  }
+}

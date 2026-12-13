@@ -21,6 +21,21 @@ describe('friendlyError', () => {
     expect(friendlyError(http(429, { detail: 'slow down' }))).toMatch(/Too many requests/)
   })
 
+  it('uses Retry-After without exposing provider details', () => {
+    const error = {
+      response: {
+        status: 429,
+        headers: { 'retry-after': '430' },
+        data: { detail: 'internal account information' },
+      },
+    }
+    expect(friendlyError(error)).toBe(
+      'The service is temporarily at its usage limit. Try again in about 8 minutes.',
+    )
+    error.response.headers['retry-after'] = '30'
+    expect(friendlyError(error)).toContain('about 1 minute.')
+  })
+
   it('hides the detail of 5xx errors', () => {
     expect(friendlyError(http(500, { detail: 'Traceback...' }))).toMatch(/busy or had a problem/)
     expect(friendlyError(http(503))).toMatch(/busy or had a problem/)

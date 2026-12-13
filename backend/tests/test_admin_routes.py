@@ -244,7 +244,7 @@ def test_delete_student_stops_if_vectors_cannot_be_removed(
     client, admin, other_user, db_session
 ):
     with patch(
-        "app.admin.routes.delete_user_documents", side_effect=RuntimeError("chroma")
+        "app.admin.routes.delete_user_documents", side_effect=RuntimeError("database")
     ):
         r = client.delete(f"/api/admin/students/{other_user.id}")
     assert r.status_code == 502
@@ -377,33 +377,30 @@ def test_runs_can_be_filtered(client, admin, db_session):
 # ----------------------------------------------------------- knowledge base
 
 
-class FakeCollection:
+class FakeVectorStore:
     def __init__(self, metadatas=None, fail=False):
         self.metadatas = metadatas or []
         self.fail = fail
         self.get_args = None
         self.deleted = []
 
-    def get(self, where=None, include=None):
+    def shared_metadata(self):
         if self.fail:
-            raise RuntimeError("chroma down")
-        self.get_args = {"where": where, "include": include}
-        return {"metadatas": self.metadatas}
+            raise RuntimeError("database down")
+        self.get_args = {}
+        return self.metadatas
 
-    def delete(self, where=None):
+    def delete_shared_documents(self, source):
         if self.fail:
-            raise RuntimeError("chroma down")
-        self.deleted.append(where)
+            raise RuntimeError("database down")
+        self.deleted.append(source)
 
 
 @pytest.fixture()
 def fake_kb(monkeypatch):
-    fake = FakeCollection()
-    monkeypatch.setattr("app.admin.routes._collection", lambda: fake)
+    fake = FakeVectorStore()
+    monkeypatch.setattr("app.admin.routes._vector_store", lambda: fake)
     return fake
-
-
-PRIVATE_FILTER = {"doc_type": {"$nin": ["resume", "user_note"]}}
 
 
 def test_kb_list_groups_chunks_by_source_and_hides_private_docs(client, admin, fake_kb):
@@ -417,7 +414,7 @@ def test_kb_list_groups_chunks_by_source_and_hides_private_docs(client, admin, f
     assert body["documents"] == 3 and body["chunks"] == 4
     assert [d["source"] for d in body["items"]] == ["a.txt", "b.md", "unknown"]
     assert body["items"][0]["chunks"] == 2
-    assert fake_kb.get_args["where"] == PRIVATE_FILTER
+    assert fake_kb.get_args == {}
 
 
 def test_kb_list_reports_an_unavailable_store(client, admin, fake_kb):
@@ -442,7 +439,7 @@ def test_kb_upload_indexes_and_replaces_by_source(client, admin, fake_kb, db_ses
         "hello world", "guide.txt", "career_guide", None, 1200, 150, True
     )
     # old chunks are removed first, and only from shared documents
-    assert fake_kb.deleted == [{"$and": [PRIVATE_FILTER, {"source": "guide.txt"}]}]
+    assert fake_kb.deleted == ["guide.txt"]
     assert db_session.query(AuditLog).filter_by(action="kb.upload").count() == 1
 
 
@@ -478,7 +475,7 @@ def test_kb_upload_reports_unreadable_files_and_index_failures(client, admin, fa
 def test_kb_delete_only_touches_shared_documents(client, admin, fake_kb, db_session):
     r = client.delete("/api/admin/kb?source=guide.txt")
     assert r.status_code == 204
-    assert fake_kb.deleted == [{"$and": [PRIVATE_FILTER, {"source": "guide.txt"}]}]
+    assert fake_kb.deleted == ["guide.txt"]
     assert db_session.query(AuditLog).filter_by(action="kb.delete").count() == 1
 
 

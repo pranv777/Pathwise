@@ -1,6 +1,7 @@
 services:
   - type: web
     name: pathwise-api
+    region: singapore
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
@@ -15,8 +16,6 @@ services:
         value: lax
       - key: SEED_ON_STARTUP
         value: "true"
-      - key: CHROMA_PERSIST_DIR
-        value: /app/data/chroma
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
