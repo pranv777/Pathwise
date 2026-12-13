@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: pathwise-api
+    name: pathwise
     region: singapore
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
