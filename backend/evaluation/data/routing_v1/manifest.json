@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "labels_status": "synthetic assistant-authored; independent human review pending",
+  "sha256_LF": "27697769933edfaf3bb18874835c838a8593d9b6e2177404329cec776adf8c8b",
+  "classes": {
+    "job_search": 20,
+    "github_analysis": 20,
+    "skill_gap": 20,
+    "learning": 20,
+    "interview": 20,
+    "rag_answer": 20
+  },
+  "cases": 120
+}

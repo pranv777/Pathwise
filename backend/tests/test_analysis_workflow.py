@@ -1,10 +1,14 @@
+import json
 from datetime import UTC, datetime, timedelta
+from itertools import pairwise
+from threading import Barrier
 from unittest.mock import MagicMock
 from uuid import uuid4
 
 import httpx
 import pytest
 from groq import RateLimitError
+from langgraph.graph import END, START, StateGraph
 
 from app.agents import analysis_workflow as workflow
 from app.agents.analysis_checkpoint import (
@@ -26,16 +30,18 @@ from app.models.schemas import (
 @pytest.fixture()
 def agents(monkeypatch):
     results = {
-        "run_job_matching_agent": JobMatchResponse(
-            match_score=80,
-            matched_skills=["Python"],
-            missing_skills=["Docker"],
-            rationale="Good fit",
-        ),
-        "run_skill_gap_agent": SkillGapResponse(
-            missing_skills=["Docker"],
-            priority_order=["Docker"],
-            explanation="Learn Docker",
+        "run_job_analysis": (
+            JobMatchResponse(
+                match_score=80,
+                matched_skills=["Python"],
+                missing_skills=["Docker"],
+                rationale="Good fit",
+            ),
+            SkillGapResponse(
+                missing_skills=["Docker"],
+                priority_order=["Docker"],
+                explanation="Learn Docker",
+            ),
         ),
         "run_learning_agent": LearningRoadmapResponse(
             roadmap=[
@@ -92,9 +98,9 @@ def test_workflow_checkpoints_each_step_and_completes(client, agents):
     run = create(client)
     assert run["status"] == "ready"
     assert not run["completed_steps"]
-    for index, step in enumerate(workflow.STEPS):
+    for completed_count in (2, 3, 4):
         run = advance(client, run)
-        assert run["completed_steps"] == list(workflow.STEPS[: index + 1])
+        assert run["completed_steps"] == list(workflow.STEPS[:completed_count])
         assert run["checkpoint_id"]
     assert run["status"] == "completed"
     assert run["next_step"] is None
@@ -107,7 +113,86 @@ def test_workflow_checkpoints_each_step_and_completes(client, agents):
         mock.assert_called_once()
 
 
-@pytest.mark.parametrize("failed_step", [1, 2, 3])
+def test_match_only_checkpoint_from_previous_graph_resumes(
+    client, agents, db_session, monkeypatch
+):
+    from app.api import routes_analysis
+
+    match, gap = agents["run_job_analysis"].return_value
+
+    def previous_graph(saver, **kwargs):
+        builder = StateGraph(workflow.AnalysisState)
+        builder.add_node("job_analysis", lambda state: {"match": match.model_dump()})
+        builder.add_node("skill_gaps", workflow.identify_gaps)
+        builder.add_node("learning", workflow.build_roadmap)
+        builder.add_node("interview", workflow.prepare_interview)
+        for previous, following in pairwise((START, *workflow.STEPS, END)):
+            builder.add_edge(previous, following)
+        return builder.compile(
+            checkpointer=saver, interrupt_after=list(workflow.STEPS[:-1])
+        )
+
+    run = create(client)
+    row = db_session.get(AnalysisRun, run["id"])
+    inputs = json.loads(row.inputs)
+    del inputs["combined_analysis"]
+    row.inputs = json.dumps(inputs)
+    db_session.commit()
+    with monkeypatch.context() as legacy:
+        legacy.setattr(routes_analysis, "build_analysis_graph", previous_graph)
+        saved = advance(client, run)
+    assert saved["completed_steps"] == ["job_analysis"]
+    old_gap_agent = MagicMock(return_value=gap)
+    monkeypatch.setattr(workflow, "run_skill_gap_agent", old_gap_agent)
+    resumed = advance(client, saved)
+    assert resumed["match"] == saved["match"]
+    assert resumed["skill_gap"] == gap.model_dump()
+    assert advance(client, advance(client, resumed))["status"] == "completed"
+    old_gap_agent.assert_called_once()
+    agents["run_job_analysis"].assert_not_called()
+
+
+def test_parallel_followups_reuse_successful_result_after_deferral(
+    client, agents, db_session, monkeypatch
+):
+    from app.config import settings
+    from app.llm_quota import QuotaDeferred
+
+    monkeypatch.setattr(settings, "analysis_parallel_followups", True)
+    saved = advance(client, create(client))
+    # The choice is checkpointed, so a config change cannot reroute a saved run.
+    monkeypatch.setattr(settings, "analysis_parallel_followups", False)
+    both_started = Barrier(2, timeout=5)
+    learning = agents["run_learning_agent"]
+    interview = agents["run_interview_generate"]
+
+    def defer_learning(*args, **kwargs):
+        both_started.wait()
+        raise QuotaDeferred(10)
+
+    def finish_interview(*args, **kwargs):
+        both_started.wait()
+        return interview.return_value
+
+    learning.side_effect = defer_learning
+    interview.side_effect = finish_interview
+    waiting = advance(client, saved)
+    assert waiting["status"] == "waiting"
+    assert waiting["next_step"] == "learning"
+    row = db_session.get(AnalysisRun, saved["id"])
+    row.retry_at = datetime.now(UTC) - timedelta(seconds=1)
+    db_session.commit()
+
+    learning.side_effect = None
+    completed = advance(client, waiting)
+    assert completed["status"] == "completed"
+    assert completed["completed_steps"] == list(workflow.STEPS)
+    assert learning.call_count == 2
+    interview.assert_called_once()
+    agents["run_job_analysis"].assert_called_once()
+
+
+@pytest.mark.parametrize("failed_step", [1, 2])
 def test_failed_step_resumes_using_saved_outputs(client, agents, failed_step):
     names = list(agents)
     run = create(client)
@@ -123,7 +208,7 @@ def test_failed_step_resumes_using_saved_outputs(client, agents, failed_step):
     reloaded = client.get(f"/api/analysis-runs/{run['id']}").json()
     agents[names[failed_step]].side_effect = None
     resumed = advance(client, reloaded)
-    for _ in range(3 - failed_step):
+    for _ in range(2 - failed_step):
         resumed = advance(client, resumed)
     assert resumed["status"] == "completed"
     for index, name in enumerate(names):
@@ -132,19 +217,19 @@ def test_failed_step_resumes_using_saved_outputs(client, agents, failed_step):
 
 def test_initial_failure_can_resume(client, agents):
     run = create(client)
-    agents["run_job_matching_agent"].side_effect = RuntimeError("offline")
+    agents["run_job_analysis"].side_effect = RuntimeError("offline")
     failed = advance(client, run)
     assert failed["status"] == "failed"
-    agents["run_job_matching_agent"].side_effect = None
+    agents["run_job_analysis"].side_effect = None
     resumed = advance(client, failed)
-    assert resumed["completed_steps"] == ["job_analysis"]
+    assert resumed["completed_steps"] == ["job_analysis", "skill_gaps"]
 
 
 def test_quota_failure_preserves_checkpoint_and_explains_retry(
     client, agents, db_session
 ):
     first = advance(client, create(client))
-    agents["run_skill_gap_agent"].side_effect = RateLimitError(
+    agents["run_learning_agent"].side_effect = RateLimitError(
         "private account information",
         response=httpx.Response(
             429, request=httpx.Request("POST", "https://provider.example")
@@ -154,19 +239,19 @@ def test_quota_failure_preserves_checkpoint_and_explains_retry(
     failed = advance(client, first)
     assert failed["status"] == "waiting"
     assert failed["checkpoint_id"] == first["checkpoint_id"]
-    assert failed["completed_steps"] == ["job_analysis"]
+    assert failed["completed_steps"] == ["job_analysis", "skill_gaps"]
     assert "saved" in failed["error"]
     assert failed["retry_after_seconds"] >= 1
     assert "private account information" not in str(failed)
-    agents["run_skill_gap_agent"].side_effect = None
+    agents["run_learning_agent"].side_effect = None
     assert advance(client, failed)["status"] == "waiting"
-    assert agents["run_skill_gap_agent"].call_count == 1
+    assert agents["run_learning_agent"].call_count == 1
     row = db_session.get(AnalysisRun, first["id"])
     row.retry_at = datetime.now(UTC) - timedelta(seconds=1)
     db_session.commit()
     resumed = advance(client, failed)
-    assert resumed["completed_steps"] == ["job_analysis", "skill_gaps"]
-    assert agents["run_job_matching_agent"].call_count == 1
+    assert resumed["completed_steps"] == ["job_analysis", "skill_gaps", "learning"]
+    assert agents["run_job_analysis"].call_count == 1
 
 
 def test_repeated_request_does_not_advance_twice(client, agents):
@@ -174,27 +259,31 @@ def test_repeated_request_does_not_advance_twice(client, agents):
     first = advance(client, initial)
     repeated = advance(client, initial)
     assert repeated["checkpoint_id"] == first["checkpoint_id"]
-    agents["run_job_matching_agent"].assert_called_once()
-    agents["run_skill_gap_agent"].assert_not_called()
+    agents["run_job_analysis"].assert_called_once()
+    agents["run_learning_agent"].assert_not_called()
 
 
 def test_admission_wait_does_not_repeat_completed_stages(client, agents, db_session):
     from app.llm_quota import QuotaDeferred
 
     run = advance(client, create(client))
-    agents["run_skill_gap_agent"].side_effect = QuotaDeferred(10)
+    agents["run_learning_agent"].side_effect = QuotaDeferred(10)
     waiting = advance(client, run)
     assert waiting["status"] == "waiting"
     assert waiting["checkpoint_id"] == run["checkpoint_id"]
     assert advance(client, waiting)["status"] == "waiting"
-    assert agents["run_skill_gap_agent"].call_count == 1
+    assert agents["run_learning_agent"].call_count == 1
     row = db_session.get(AnalysisRun, run["id"])
     assert row.automatic_retries == 0
     row.retry_at = datetime.now(UTC) - timedelta(seconds=1)
     db_session.commit()
-    agents["run_skill_gap_agent"].side_effect = None
-    assert advance(client, waiting)["completed_steps"] == ["job_analysis", "skill_gaps"]
-    agents["run_job_matching_agent"].assert_called_once()
+    agents["run_learning_agent"].side_effect = None
+    assert advance(client, waiting)["completed_steps"] == [
+        "job_analysis",
+        "skill_gaps",
+        "learning",
+    ]
+    agents["run_job_analysis"].assert_called_once()
 
 
 def test_deadline_requires_explicit_restart(client, agents, db_session):
@@ -205,7 +294,7 @@ def test_deadline_requires_explicit_restart(client, agents, db_session):
     expired = advance(client, run)
     assert expired["status"] == "failed"
     assert "time window ended" in expired["error"]
-    agents["run_skill_gap_agent"].assert_not_called()
+    agents["run_learning_agent"].assert_not_called()
     resumed = client.post(
         f"/api/analysis-runs/{run['id']}/resume",
         json={
@@ -213,14 +302,14 @@ def test_deadline_requires_explicit_restart(client, agents, db_session):
             "restart_deadline": True,
         },
     ).json()
-    assert resumed["completed_steps"] == ["job_analysis", "skill_gaps"]
-    agents["run_job_matching_agent"].assert_called_once()
+    assert resumed["completed_steps"] == ["job_analysis", "skill_gaps", "learning"]
+    agents["run_job_analysis"].assert_called_once()
 
 
 def test_wait_beyond_deadline_stops_without_retry(client, agents):
     from app.llm_quota import QuotaDeferred
 
-    agents["run_job_matching_agent"].side_effect = QuotaDeferred(3600)
+    agents["run_job_analysis"].side_effect = QuotaDeferred(3600)
     failed = advance(client, create(client))
     assert failed["status"] == "failed"
     assert "time window ended" in failed["error"]
@@ -230,7 +319,7 @@ def test_transient_retry_budget_is_bounded(client, agents, db_session, monkeypat
     from app.config import settings
 
     monkeypatch.setattr(settings, "analysis_max_automatic_retries", 1)
-    agents["run_job_matching_agent"].side_effect = RateLimitError(
+    agents["run_job_analysis"].side_effect = RateLimitError(
         "busy",
         response=httpx.Response(
             429, request=httpx.Request("POST", "https://provider.example")
@@ -287,7 +376,7 @@ def test_active_lease_rejects_duplicate_execution_and_expired_lease_recovers(
     )
     row.lease_until = datetime.now(UTC) - timedelta(seconds=1)
     db_session.commit()
-    assert advance(client, run)["completed_steps"] == ["job_analysis"]
+    assert advance(client, run)["completed_steps"] == ["job_analysis", "skill_gaps"]
 
 
 def test_stale_writer_is_fenced_and_data_deletion_removes_checkpoints(
@@ -347,8 +436,9 @@ def test_checkpoint_survives_reopening_the_database(
         assert advance(client, restored)["completed_steps"] == [
             "job_analysis",
             "skill_gaps",
+            "learning",
         ]
-        agents["run_job_matching_agent"].assert_called_once()
+        agents["run_job_analysis"].assert_called_once()
     finally:
         app.dependency_overrides[get_db] = original
         engine.dispose()

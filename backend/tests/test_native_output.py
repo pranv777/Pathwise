@@ -6,8 +6,10 @@ import pytest
 from groq import APIConnectionError, APIStatusError, BadRequestError, RateLimitError
 from langchain_core.messages import AIMessage
 
+from app.agents.job_matching_agent import run_job_analysis
 from app.config import settings
 from app.models.llm_outputs import JobMatchOut, ResumeOut
+from app.models.schemas import JobListing, StudentProfile
 from app.utils import structured
 
 GOOD = {
@@ -58,6 +60,37 @@ def test_native_format_bypasses_function_calling_and_validates_json(monkeypatch)
     assert format_["type"] == "json_schema"
     assert format_["json_schema"]["strict"] is True
     assert format_["json_schema"]["schema"]["additionalProperties"] is False
+
+
+def test_combined_job_analysis_uses_one_structured_request(monkeypatch):
+    model = MagicMock()
+    model.bind.return_value.invoke.return_value = AIMessage(
+        content=json.dumps(
+            {
+                **GOOD,
+                "missing_skills": ["Docker", "Redis"],
+                "explanation": "Docker is required and Redis is optional.",
+            }
+        )
+    )
+    monkeypatch.setattr(structured, "get_llm", lambda _: model)
+    search = MagicMock(return_value=[])
+    monkeypatch.setattr("app.agents.job_matching_agent.search", search)
+    job = JobListing(
+        id="1",
+        title="Intern",
+        company="Acme",
+        description="Docker required, Redis optional",
+    )
+    match, gap = run_job_analysis(StudentProfile(skills=["Python"]), job)
+
+    search.assert_called_once()
+    model.bind.return_value.invoke.assert_called_once()
+    assert model.bind.call_args.kwargs["response_format"]["json_schema"]["name"] == (
+        "JobAnalysisOut"
+    )
+    assert match.match_score == 70
+    assert match.missing_skills == gap.priority_order == ["Docker", "Redis"]
 
 
 def test_nested_schema_is_strict_without_mutating_pydantic_schema():
@@ -210,6 +243,8 @@ def test_admission_deferral_is_not_an_execution_or_output_failure(monkeypatch):
         structured.invoke_json(JobMatchOut, [])
     model.bind.assert_not_called()
     assert structured.stats["deferred_calls"] == 1
+    assert structured.stats["quota_admission_deferrals"] == 1
+    assert structured.stats["provider_throttle_events"] == 0
     assert structured.stats["api_attempts"] == 0
     assert structured.stats["final_execution_failures"] == 0
 

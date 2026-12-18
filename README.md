@@ -289,6 +289,16 @@ organization are outside this local ledger, so provider 429s still set a shared
 cooldown. The ledger refills conservatively over time; it does not predict the
 provider's daily reset time.
 
+In Render, set `GROQ_TOKENS_PER_MINUTE`, `GROQ_TOKENS_PER_DAY`,
+`GROQ_REQUESTS_PER_MINUTE` and `GROQ_REQUESTS_PER_DAY` to the limits available
+to Pathwise for the selected model in the Groq Console. The Blueprint prompts
+for these on initial setup. On an existing service, add them in the Render
+Environment page. Size the provider plan for the peak workflow arrival rate
+times observed tokens and requests per workflow, with headroom for bursts
+and other workloads on the same organization. In Render logs,
+`groq_admission_deferred` identifies a local quota deferral before a model
+call, and `groq_provider_429` identifies an upstream rejection.
+
 Saved workflows return a waiting state instead of sleeping inside an HTTP request.
 The open browser continues them at the saved retry time, with a default 180-second
 attempt window and bounded transient-error retries. Closing the page stops this
@@ -297,6 +307,12 @@ require an explicit resume and keep completed stages. Prompts, retrieved context
 and completion budgets are bounded; truncated responses can retry with a larger
 completion budget. Quality scores from earlier reports need remeasurement for
 these changed prompts.
+
+New preparation runs save the match and ordered skill gaps together from one
+structured model response. Use `ANALYSIS_PARALLEL_FOLLOWUPS=true` to run the
+roadmap and interview preparation concurrently after that checkpoint. Compare
+both settings at the same deployed load, including quota waits, before enabling
+parallel execution on a quota-constrained service.
 
 After deployment, use dedicated test accounts and set their session JWTs locally
 in `PATHWISE_BENCHMARK_TOKENS`, one per line. Each concurrent worker needs a
@@ -313,19 +329,22 @@ For concurrency 2 or 5, provide that many dedicated-account tokens and change
 test may need multiple quota windows. Each output filename must be new. The runner
 reports success rate, success within 20 seconds, and successful/all-attempt p95.
 Resume upload, indexing, all four stages, retry waits, and failures are included;
-Google login and browser rendering are excluded. The first request includes any
-cold start. Fewer than 100 attempts per cohort provide only a provisional p95.
-No new production capacity result has been measured before deployment.
+Google login and browser rendering are excluded. To measure the warm-service
+target of p95 under 20 seconds, check `/api/health` before starting the timed
+run. To measure the first visit after idle, start a fresh run after at least
+15 minutes without traffic and send the benchmark request before any health
+check. Include cold starts in any overall user-facing latency claim. Fewer
+than 100 attempts per cohort provide only a provisional p95.
 
 ### Hosting configuration
 
-The repo is set up for free-tier hosting: **Neon** for PostgreSQL, **Render**
-for the backend (`render.yaml`, which runs migrations on start) and **Vercel**
+The repo uses **Neon** for PostgreSQL, **Render** for the backend
+(`render.yaml`, which runs migrations on start) and **Vercel**
 for the frontend (`frontend/vercel.json` forwards `/api` to Render). In Render,
 set `GROQ_API_KEY`, `GOOGLE_API_KEY`, `DATABASE_URL`, `GOOGLE_CLIENT_ID`
-and `CORS_ORIGINS` (your Vercel URL). Note that Render's free tier
-sleeps when idle, so the first request can take about a minute; the app shows a
-banner while it wakes up.
+and `CORS_ORIGINS` (your Vercel URL). The Blueprint uses Render's Free
+instance. After 15 minutes without traffic, the service can take about a
+minute to wake on the next request. The frontend shows a wake-up banner.
 
 ### Vector storage
 
