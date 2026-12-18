@@ -1,0 +1,1058 @@
+[
+  {
+    "id": "job_search-01",
+    "expected": "job_search",
+    "category": "direct",
+    "history": [],
+    "message": "Find Python backend internships in Bengaluru."
+  },
+  {
+    "id": "job_search-02",
+    "expected": "job_search",
+    "category": "direct",
+    "history": [],
+    "message": "Show entry-level data analyst openings in Pune."
+  },
+  {
+    "id": "job_search-03",
+    "expected": "job_search",
+    "category": "direct",
+    "history": [],
+    "message": "Search for remote junior software engineering jobs."
+  },
+  {
+    "id": "job_search-04",
+    "expected": "job_search",
+    "category": "direct",
+    "history": [],
+    "message": "Which companies are hiring fresh graduates for Java development?"
+  },
+  {
+    "id": "job_search-05",
+    "expected": "job_search",
+    "category": "direct",
+    "history": [],
+    "message": "List frontend internships accepting students this month."
+  },
+  {
+    "id": "job_search-06",
+    "expected": "job_search",
+    "category": "direct",
+    "history": [],
+    "message": "Look up full-time cloud engineering vacancies in Hyderabad."
+  },
+  {
+    "id": "job_search-07",
+    "expected": "job_search",
+    "category": "direct",
+    "history": [],
+    "message": "Find paid machine learning internships for a final-year student."
+  },
+  {
+    "id": "job_search-08",
+    "expected": "job_search",
+    "category": "direct",
+    "history": [],
+    "message": "Search for graduate cybersecurity analyst positions."
+  },
+  {
+    "id": "job_search-09",
+    "expected": "job_search",
+    "category": "direct",
+    "history": [],
+    "message": "I need links to junior React developer vacancies in Chennai."
+  },
+  {
+    "id": "job_search-10",
+    "expected": "job_search",
+    "category": "direct",
+    "history": [],
+    "message": "Show software testing jobs that accept candidates without experience."
+  },
+  {
+    "id": "job_search-11",
+    "expected": "job_search",
+    "category": "direct",
+    "history": [],
+    "message": "Look for data engineering internships with SQL and Python."
+  },
+  {
+    "id": "job_search-12",
+    "expected": "job_search",
+    "category": "direct",
+    "history": [],
+    "message": "Find available DevOps trainee positions in India."
+  },
+  {
+    "id": "job_search-13",
+    "expected": "job_search",
+    "category": "contrast",
+    "history": [],
+    "message": "Do not prepare interview questions; find backend engineering vacancies instead."
+  },
+  {
+    "id": "job_search-14",
+    "expected": "job_search",
+    "category": "contrast",
+    "history": [],
+    "message": "I already know Docker. Show current jobs using it rather than a learning roadmap."
+  },
+  {
+    "id": "job_search-15",
+    "expected": "job_search",
+    "category": "contrast",
+    "history": [],
+    "message": "Find GitHub Actions engineer openings; do not inspect any GitHub profile."
+  },
+  {
+    "id": "job_search-16",
+    "expected": "job_search",
+    "category": "contrast",
+    "history": [],
+    "message": "I am not asking what skills I lack. Search for internships matching Python and SQL."
+  },
+  {
+    "id": "job_search-17",
+    "expected": "job_search",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "Help me find internships."
+      },
+      {
+        "role": "assistant",
+        "content": "Which field and location?"
+      }
+    ],
+    "message": "Data engineering in Hyderabad, please."
+  },
+  {
+    "id": "job_search-18",
+    "expected": "job_search",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "I want junior Python openings."
+      },
+      {
+        "role": "assistant",
+        "content": "Should I include on-site positions?"
+      }
+    ],
+    "message": "Only remote vacancies, please."
+  },
+  {
+    "id": "job_search-19",
+    "expected": "job_search",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "Can you search for software jobs?"
+      },
+      {
+        "role": "assistant",
+        "content": "What level are you targeting?"
+      }
+    ],
+    "message": "Fresh graduate, preferably in Pune."
+  },
+  {
+    "id": "job_search-20",
+    "expected": "job_search",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "Look for frontend roles for me."
+      },
+      {
+        "role": "assistant",
+        "content": "Which technologies should the search use?"
+      }
+    ],
+    "message": "React and TypeScript; show the openings now."
+  },
+  {
+    "id": "github_analysis-01",
+    "expected": "github_analysis",
+    "category": "direct",
+    "history": [],
+    "message": "Analyze the public GitHub profile octocat."
+  },
+  {
+    "id": "github_analysis-02",
+    "expected": "github_analysis",
+    "category": "direct",
+    "history": [],
+    "message": "Review repos from GitHub user torvalds."
+  },
+  {
+    "id": "github_analysis-03",
+    "expected": "github_analysis",
+    "category": "direct",
+    "history": [],
+    "message": "Assess the languages used by github.com/octocat."
+  },
+  {
+    "id": "github_analysis-04",
+    "expected": "github_analysis",
+    "category": "direct",
+    "history": [],
+    "message": "Summarize public projects belonging to GitHub user kennethreitz."
+  },
+  {
+    "id": "github_analysis-05",
+    "expected": "github_analysis",
+    "category": "direct",
+    "history": [],
+    "message": "Inspect psf on GitHub and summarize its repositories."
+  },
+  {
+    "id": "github_analysis-06",
+    "expected": "github_analysis",
+    "category": "direct",
+    "history": [],
+    "message": "Give me a portfolio review of github.com/tiangolo."
+  },
+  {
+    "id": "github_analysis-07",
+    "expected": "github_analysis",
+    "category": "direct",
+    "history": [],
+    "message": "Look at GitHub user pallets and list notable repositories."
+  },
+  {
+    "id": "github_analysis-08",
+    "expected": "github_analysis",
+    "category": "direct",
+    "history": [],
+    "message": "Analyze coding activity visible in the public profile octocat."
+  },
+  {
+    "id": "github_analysis-09",
+    "expected": "github_analysis",
+    "category": "direct",
+    "history": [],
+    "message": "Evaluate the public repository portfolio for GitHub username fastapi."
+  },
+  {
+    "id": "github_analysis-10",
+    "expected": "github_analysis",
+    "category": "direct",
+    "history": [],
+    "message": "Summarize the GitHub account django."
+  },
+  {
+    "id": "github_analysis-11",
+    "expected": "github_analysis",
+    "category": "direct",
+    "history": [],
+    "message": "Check which programming languages stand out in github.com/torvalds."
+  },
+  {
+    "id": "github_analysis-12",
+    "expected": "github_analysis",
+    "category": "direct",
+    "history": [],
+    "message": "Review public repositories from GitHub account mitsuhiko."
+  },
+  {
+    "id": "github_analysis-13",
+    "expected": "github_analysis",
+    "category": "contrast",
+    "history": [],
+    "message": "Do not search job vacancies. Analyze the GitHub account octocat."
+  },
+  {
+    "id": "github_analysis-14",
+    "expected": "github_analysis",
+    "category": "contrast",
+    "history": [],
+    "message": "Instead of teaching Python, inspect kennethreitz on GitHub and summarize the projects."
+  },
+  {
+    "id": "github_analysis-15",
+    "expected": "github_analysis",
+    "category": "contrast",
+    "history": [],
+    "message": "No mock interview yet: first review github.com/tiangolo as a portfolio."
+  },
+  {
+    "id": "github_analysis-16",
+    "expected": "github_analysis",
+    "category": "contrast",
+    "history": [],
+    "message": "I am not asking what GitHub means; examine public repos for username pallets."
+  },
+  {
+    "id": "github_analysis-17",
+    "expected": "github_analysis",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "Please analyze a GitHub profile."
+      },
+      {
+        "role": "assistant",
+        "content": "What is the username?"
+      }
+    ],
+    "message": "octocat"
+  },
+  {
+    "id": "github_analysis-18",
+    "expected": "github_analysis",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "I want my public repositories reviewed."
+      },
+      {
+        "role": "assistant",
+        "content": "Share the GitHub account."
+      }
+    ],
+    "message": "github.com/kennethreitz"
+  },
+  {
+    "id": "github_analysis-19",
+    "expected": "github_analysis",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "Review the GitHub account torvalds."
+      },
+      {
+        "role": "assistant",
+        "content": "Do you want a summary of its languages and repos?"
+      }
+    ],
+    "message": "Yes, analyze that account."
+  },
+  {
+    "id": "github_analysis-20",
+    "expected": "github_analysis",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "Can you assess a coding portfolio on GitHub?"
+      },
+      {
+        "role": "assistant",
+        "content": "Which account should I inspect?"
+      }
+    ],
+    "message": "Use tiangolo."
+  },
+  {
+    "id": "skill_gap-01",
+    "expected": "skill_gap",
+    "category": "direct",
+    "history": [],
+    "message": "What skills am I missing for a backend developer role?"
+  },
+  {
+    "id": "skill_gap-02",
+    "expected": "skill_gap",
+    "category": "direct",
+    "history": [],
+    "message": "Compare my resume skills with data analyst requirements."
+  },
+  {
+    "id": "skill_gap-03",
+    "expected": "skill_gap",
+    "category": "direct",
+    "history": [],
+    "message": "Identify gaps in my profile for junior DevOps engineering."
+  },
+  {
+    "id": "skill_gap-04",
+    "expected": "skill_gap",
+    "category": "direct",
+    "history": [],
+    "message": "Which required skills do I lack for a React developer job?"
+  },
+  {
+    "id": "skill_gap-05",
+    "expected": "skill_gap",
+    "category": "direct",
+    "history": [],
+    "message": "Assess where my skills fall short for a machine learning engineer role."
+  },
+  {
+    "id": "skill_gap-06",
+    "expected": "skill_gap",
+    "category": "direct",
+    "history": [],
+    "message": "Tell me what is missing before I apply for cloud engineering."
+  },
+  {
+    "id": "skill_gap-07",
+    "expected": "skill_gap",
+    "category": "direct",
+    "history": [],
+    "message": "Compare my current profile against cybersecurity analyst requirements."
+  },
+  {
+    "id": "skill_gap-08",
+    "expected": "skill_gap",
+    "category": "direct",
+    "history": [],
+    "message": "Find skill gaps for an Android developer position."
+  },
+  {
+    "id": "skill_gap-09",
+    "expected": "skill_gap",
+    "category": "direct",
+    "history": [],
+    "message": "What capabilities does my resume lack for a Java backend role?"
+  },
+  {
+    "id": "skill_gap-10",
+    "expected": "skill_gap",
+    "category": "direct",
+    "history": [],
+    "message": "Rank missing skills for a graduate data engineer role."
+  },
+  {
+    "id": "skill_gap-11",
+    "expected": "skill_gap",
+    "category": "direct",
+    "history": [],
+    "message": "Check my readiness gaps for software test automation."
+  },
+  {
+    "id": "skill_gap-12",
+    "expected": "skill_gap",
+    "category": "direct",
+    "history": [],
+    "message": "Which skills must I add to qualify for a full-stack developer role?"
+  },
+  {
+    "id": "skill_gap-13",
+    "expected": "skill_gap",
+    "category": "contrast",
+    "history": [],
+    "message": "Do not make a study plan yet; first identify missing skills for data engineering."
+  },
+  {
+    "id": "skill_gap-14",
+    "expected": "skill_gap",
+    "category": "contrast",
+    "history": [],
+    "message": "I do not need live job listings. Compare my resume with backend developer requirements."
+  },
+  {
+    "id": "skill_gap-15",
+    "expected": "skill_gap",
+    "category": "contrast",
+    "history": [],
+    "message": "Before interview questions, tell me what skills I lack for a security analyst role."
+  },
+  {
+    "id": "skill_gap-16",
+    "expected": "skill_gap",
+    "category": "contrast",
+    "history": [],
+    "message": "Rather than reviewing GitHub repositories, assess my missing skills for a DevOps role."
+  },
+  {
+    "id": "skill_gap-17",
+    "expected": "skill_gap",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "I want to check my readiness for a data analyst role."
+      },
+      {
+        "role": "assistant",
+        "content": "Do you want a comparison with your resume skills?"
+      }
+    ],
+    "message": "Yes, identify what I am missing."
+  },
+  {
+    "id": "skill_gap-18",
+    "expected": "skill_gap",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "I know Python and SQL and want a backend job."
+      },
+      {
+        "role": "assistant",
+        "content": "Would you like a skills comparison?"
+      }
+    ],
+    "message": "Yes, list the gaps for that role."
+  },
+  {
+    "id": "skill_gap-19",
+    "expected": "skill_gap",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "I am targeting junior cloud engineering."
+      },
+      {
+        "role": "assistant",
+        "content": "What help do you need first?"
+      }
+    ],
+    "message": "Compare my existing skills with the requirements."
+  },
+  {
+    "id": "skill_gap-20",
+    "expected": "skill_gap",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "I uploaded my resume and am considering React development."
+      },
+      {
+        "role": "assistant",
+        "content": "Should I assess missing requirements?"
+      }
+    ],
+    "message": "Yes, rank those gaps."
+  },
+  {
+    "id": "learning-01",
+    "expected": "learning",
+    "category": "direct",
+    "history": [],
+    "message": "Create a learning roadmap for Docker and Kubernetes."
+  },
+  {
+    "id": "learning-02",
+    "expected": "learning",
+    "category": "direct",
+    "history": [],
+    "message": "How should I learn SQL from scratch?"
+  },
+  {
+    "id": "learning-03",
+    "expected": "learning",
+    "category": "direct",
+    "history": [],
+    "message": "Give me resources and a schedule to study React."
+  },
+  {
+    "id": "learning-04",
+    "expected": "learning",
+    "category": "direct",
+    "history": [],
+    "message": "Plan four weeks of Python practice."
+  },
+  {
+    "id": "learning-05",
+    "expected": "learning",
+    "category": "direct",
+    "history": [],
+    "message": "Build a roadmap for learning Git and GitHub Actions."
+  },
+  {
+    "id": "learning-06",
+    "expected": "learning",
+    "category": "direct",
+    "history": [],
+    "message": "Recommend a structured study plan for Linux administration."
+  },
+  {
+    "id": "learning-07",
+    "expected": "learning",
+    "category": "direct",
+    "history": [],
+    "message": "Help me learn Power BI with suitable resources."
+  },
+  {
+    "id": "learning-08",
+    "expected": "learning",
+    "category": "direct",
+    "history": [],
+    "message": "Create a practical learning path for TypeScript."
+  },
+  {
+    "id": "learning-09",
+    "expected": "learning",
+    "category": "direct",
+    "history": [],
+    "message": "What sequence should I follow to study AWS and Terraform?"
+  },
+  {
+    "id": "learning-10",
+    "expected": "learning",
+    "category": "direct",
+    "history": [],
+    "message": "Give me a study roadmap for pandas and NumPy."
+  },
+  {
+    "id": "learning-11",
+    "expected": "learning",
+    "category": "direct",
+    "history": [],
+    "message": "I want a weekly plan for mastering automated testing with pytest."
+  },
+  {
+    "id": "learning-12",
+    "expected": "learning",
+    "category": "direct",
+    "history": [],
+    "message": "Suggest resources and milestones for learning PostgreSQL."
+  },
+  {
+    "id": "learning-13",
+    "expected": "learning",
+    "category": "contrast",
+    "history": [],
+    "message": "Do not find jobs; create a roadmap to learn Docker."
+  },
+  {
+    "id": "learning-14",
+    "expected": "learning",
+    "category": "contrast",
+    "history": [],
+    "message": "I know which skills are missing already. Give me a plan to study SQL and Power BI."
+  },
+  {
+    "id": "learning-15",
+    "expected": "learning",
+    "category": "contrast",
+    "history": [],
+    "message": "No interview questions please: teach me a structured way to learn Java."
+  },
+  {
+    "id": "learning-16",
+    "expected": "learning",
+    "category": "contrast",
+    "history": [],
+    "message": "I am not asking you to inspect GitHub; make a study plan for Git and CI/CD."
+  },
+  {
+    "id": "learning-17",
+    "expected": "learning",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "I need a learning roadmap."
+      },
+      {
+        "role": "assistant",
+        "content": "Which skills should it cover?"
+      }
+    ],
+    "message": "Docker and Kubernetes."
+  },
+  {
+    "id": "learning-18",
+    "expected": "learning",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "Help me plan my study time."
+      },
+      {
+        "role": "assistant",
+        "content": "Which topic do you want to learn?"
+      }
+    ],
+    "message": "SQL, starting with joins and grouping."
+  },
+  {
+    "id": "learning-19",
+    "expected": "learning",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "Can you make a weekly learning schedule?"
+      },
+      {
+        "role": "assistant",
+        "content": "For which technologies?"
+      }
+    ],
+    "message": "React and TypeScript."
+  },
+  {
+    "id": "learning-20",
+    "expected": "learning",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "I want resources and milestones for a new skill."
+      },
+      {
+        "role": "assistant",
+        "content": "Which one?"
+      }
+    ],
+    "message": "Terraform on AWS, please."
+  },
+  {
+    "id": "interview-01",
+    "expected": "interview",
+    "category": "direct",
+    "history": [],
+    "message": "Generate backend developer interview questions with answers."
+  },
+  {
+    "id": "interview-02",
+    "expected": "interview",
+    "category": "direct",
+    "history": [],
+    "message": "Run a mock interview for a junior data analyst."
+  },
+  {
+    "id": "interview-03",
+    "expected": "interview",
+    "category": "direct",
+    "history": [],
+    "message": "Give me behavioral interview questions for a graduate software engineer."
+  },
+  {
+    "id": "interview-04",
+    "expected": "interview",
+    "category": "direct",
+    "history": [],
+    "message": "Prepare Java interview practice questions."
+  },
+  {
+    "id": "interview-05",
+    "expected": "interview",
+    "category": "direct",
+    "history": [],
+    "message": "Ask me system design interview questions for backend roles."
+  },
+  {
+    "id": "interview-06",
+    "expected": "interview",
+    "category": "direct",
+    "history": [],
+    "message": "I need interview questions for a DevOps trainee."
+  },
+  {
+    "id": "interview-07",
+    "expected": "interview",
+    "category": "direct",
+    "history": [],
+    "message": "Help me practice an HR interview for campus placements."
+  },
+  {
+    "id": "interview-08",
+    "expected": "interview",
+    "category": "direct",
+    "history": [],
+    "message": "Create technical interview questions for a React developer."
+  },
+  {
+    "id": "interview-09",
+    "expected": "interview",
+    "category": "direct",
+    "history": [],
+    "message": "Generate SQL interview questions with model answers."
+  },
+  {
+    "id": "interview-10",
+    "expected": "interview",
+    "category": "direct",
+    "history": [],
+    "message": "Give me a practice interview for cloud engineering."
+  },
+  {
+    "id": "interview-11",
+    "expected": "interview",
+    "category": "direct",
+    "history": [],
+    "message": "Prepare machine learning engineer interview questions."
+  },
+  {
+    "id": "interview-12",
+    "expected": "interview",
+    "category": "direct",
+    "history": [],
+    "message": "Ask cybersecurity analyst interview questions."
+  },
+  {
+    "id": "interview-13",
+    "expected": "interview",
+    "category": "contrast",
+    "history": [],
+    "message": "Do not search vacancies. Give me interview questions for a Python developer."
+  },
+  {
+    "id": "interview-14",
+    "expected": "interview",
+    "category": "contrast",
+    "history": [],
+    "message": "I do not want a learning roadmap; conduct a mock interview on Docker."
+  },
+  {
+    "id": "interview-15",
+    "expected": "interview",
+    "category": "contrast",
+    "history": [],
+    "message": "No skills comparison now. Ask me behavioral interview questions."
+  },
+  {
+    "id": "interview-16",
+    "expected": "interview",
+    "category": "contrast",
+    "history": [],
+    "message": "Do not review my GitHub account; prepare questions an interviewer might ask about backend projects."
+  },
+  {
+    "id": "interview-17",
+    "expected": "interview",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "Can we do a mock interview?"
+      },
+      {
+        "role": "assistant",
+        "content": "Which role?"
+      }
+    ],
+    "message": "Junior backend developer."
+  },
+  {
+    "id": "interview-18",
+    "expected": "interview",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "Prepare me for an interview."
+      },
+      {
+        "role": "assistant",
+        "content": "What topic should I ask about?"
+      }
+    ],
+    "message": "SQL joins; ask the first question."
+  },
+  {
+    "id": "interview-19",
+    "expected": "interview",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "I want behavioral interview practice."
+      },
+      {
+        "role": "assistant",
+        "content": "Shall we begin with teamwork?"
+      }
+    ],
+    "message": "Yes, ask me a question."
+  },
+  {
+    "id": "interview-20",
+    "expected": "interview",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "Generate interview questions with model answers."
+      },
+      {
+        "role": "assistant",
+        "content": "For which position?"
+      }
+    ],
+    "message": "Entry-level DevOps engineer."
+  },
+  {
+    "id": "rag_answer-01",
+    "expected": "rag_answer",
+    "category": "direct",
+    "history": [],
+    "message": "What does ATS mean in campus recruitment?"
+  },
+  {
+    "id": "rag_answer-02",
+    "expected": "rag_answer",
+    "category": "direct",
+    "history": [],
+    "message": "Explain the STAR method for behavioral answers."
+  },
+  {
+    "id": "rag_answer-03",
+    "expected": "rag_answer",
+    "category": "direct",
+    "history": [],
+    "message": "How should a fresher structure a one-page resume?"
+  },
+  {
+    "id": "rag_answer-04",
+    "expected": "rag_answer",
+    "category": "direct",
+    "history": [],
+    "message": "What is the difference between an internship and a full-time job?"
+  },
+  {
+    "id": "rag_answer-05",
+    "expected": "rag_answer",
+    "category": "direct",
+    "history": [],
+    "message": "How can I explain a gap year to a recruiter?"
+  },
+  {
+    "id": "rag_answer-06",
+    "expected": "rag_answer",
+    "category": "direct",
+    "history": [],
+    "message": "What should I include in a placement introduction?"
+  },
+  {
+    "id": "rag_answer-07",
+    "expected": "rag_answer",
+    "category": "direct",
+    "history": [],
+    "message": "Explain common campus-placement eligibility criteria."
+  },
+  {
+    "id": "rag_answer-08",
+    "expected": "rag_answer",
+    "category": "direct",
+    "history": [],
+    "message": "How do I write a concise project description on my resume?"
+  },
+  {
+    "id": "rag_answer-09",
+    "expected": "rag_answer",
+    "category": "direct",
+    "history": [],
+    "message": "What should I consider when comparing two job offers?"
+  },
+  {
+    "id": "rag_answer-10",
+    "expected": "rag_answer",
+    "category": "direct",
+    "history": [],
+    "message": "How can I prepare a professional email to a recruiter?"
+  },
+  {
+    "id": "rag_answer-11",
+    "expected": "rag_answer",
+    "category": "direct",
+    "history": [],
+    "message": "What does a CGPA cutoff mean for campus drives?"
+  },
+  {
+    "id": "rag_answer-12",
+    "expected": "rag_answer",
+    "category": "direct",
+    "history": [],
+    "message": "Why is it useful to quantify achievements on a resume?"
+  },
+  {
+    "id": "rag_answer-13",
+    "expected": "rag_answer",
+    "category": "contrast",
+    "history": [],
+    "message": "What is GitHub and why does it matter for placements? Do not inspect a profile."
+  },
+  {
+    "id": "rag_answer-14",
+    "expected": "rag_answer",
+    "category": "contrast",
+    "history": [],
+    "message": "Explain what an interview panel evaluates; I do not want practice questions."
+  },
+  {
+    "id": "rag_answer-15",
+    "expected": "rag_answer",
+    "category": "contrast",
+    "history": [],
+    "message": "What information belongs in a job description? Do not search for openings."
+  },
+  {
+    "id": "rag_answer-16",
+    "expected": "rag_answer",
+    "category": "contrast",
+    "history": [],
+    "message": "Explain how to choose skills to highlight on a resume, not a roadmap for learning them."
+  },
+  {
+    "id": "rag_answer-17",
+    "expected": "rag_answer",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "Help me understand resume writing."
+      },
+      {
+        "role": "assistant",
+        "content": "Which part is confusing?"
+      }
+    ],
+    "message": "What does ATS compatibility actually mean?"
+  },
+  {
+    "id": "rag_answer-18",
+    "expected": "rag_answer",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "I need general placement guidance."
+      },
+      {
+        "role": "assistant",
+        "content": "What would you like explained?"
+      }
+    ],
+    "message": "How do companies use CGPA cutoffs?"
+  },
+  {
+    "id": "rag_answer-19",
+    "expected": "rag_answer",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "I am writing about a college project on my resume."
+      },
+      {
+        "role": "assistant",
+        "content": "Do you need wording advice?"
+      }
+    ],
+    "message": "Yes, how should I describe its impact?"
+  },
+  {
+    "id": "rag_answer-20",
+    "expected": "rag_answer",
+    "category": "context",
+    "history": [
+      {
+        "role": "user",
+        "content": "Can you explain recruitment terms?"
+      },
+      {
+        "role": "assistant",
+        "content": "Which term?"
+      }
+    ],
+    "message": "What is a pre-placement offer?"
+  }
+]
