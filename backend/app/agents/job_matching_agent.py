@@ -9,8 +9,13 @@ from __future__ import annotations
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from app.admin.tracking import track_agent
-from app.models.llm_outputs import JobMatchOut
-from app.models.schemas import JobListing, JobMatchResponse, StudentProfile
+from app.models.llm_outputs import JobAnalysisOut, JobMatchOut
+from app.models.schemas import (
+    JobListing,
+    JobMatchResponse,
+    SkillGapResponse,
+    StudentProfile,
+)
 from app.rag.context import pack_context
 from app.rag.vector_store import search
 from app.utils.structured import invoke_json
@@ -28,14 +33,11 @@ Explain the main evidence and gaps in two concise sentences. Do not target any
 score distribution."""
 
 
-@track_agent("job_matching")
-def run_job_matching_agent(
-    profile: StudentProfile, job: JobListing
-) -> JobMatchResponse:
+def _job_match_context(profile: StudentProfile, job: JobListing) -> str:
     context_docs = search(job.description, k=2, doc_type="job_description")
     context_text = pack_context(d.page_content for d, _ in context_docs)
 
-    user_content = f"""STUDENT SKILLS: {", ".join(profile.skills) or "none listed"}
+    return f"""STUDENT SKILLS: {", ".join(profile.skills) or "none listed"}
 STUDENT PROJECTS: {"; ".join(profile.projects) or "none listed"}
 STUDENT EXPERIENCE: {"; ".join(profile.experience) or "none listed"}
 
@@ -45,14 +47,44 @@ JOB DESCRIPTION: {job.description}
 REFERENCE CONTEXT (similar role requirements, for calibration only):
 {context_text or "none available"}
 """
-    messages = [
-        SystemMessage(content=SYSTEM_PROMPT),
-        HumanMessage(content=user_content),
-    ]
-    data = invoke_json(JobMatchOut, messages, temperature=0.2)
+
+
+def _match_response(data: JobMatchOut) -> JobMatchResponse:
     return JobMatchResponse(
         match_score=max(0, min(100, data.match_score)),
         matched_skills=data.matched_skills,
         missing_skills=data.missing_skills,
         rationale=data.rationale,
+    )
+
+
+@track_agent("job_matching")
+def run_job_matching_agent(
+    profile: StudentProfile, job: JobListing
+) -> JobMatchResponse:
+    messages = [
+        SystemMessage(content=SYSTEM_PROMPT),
+        HumanMessage(content=_job_match_context(profile, job)),
+    ]
+    return _match_response(invoke_json(JobMatchOut, messages, temperature=0.2))
+
+
+@track_agent("job_analysis")
+def run_job_analysis(
+    profile: StudentProfile, job: JobListing
+) -> tuple[JobMatchResponse, SkillGapResponse]:
+    messages = [
+        SystemMessage(
+            content=SYSTEM_PROMPT
+            + "\nOrder missing skills by impact on readiness for the actual job. "
+            "Put required capabilities first and optional skills last. "
+            "Explain the priorities in one or two concise sentences."
+        ),
+        HumanMessage(content=_job_match_context(profile, job)),
+    ]
+    data = invoke_json(JobAnalysisOut, messages, temperature=0.2)
+    return _match_response(data), SkillGapResponse(
+        missing_skills=data.missing_skills,
+        priority_order=data.missing_skills,
+        explanation=data.explanation,
     )

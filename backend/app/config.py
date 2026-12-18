@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     llm_max_output_tokens: int = Field(default=3072, ge=256, le=16384)
     analysis_deadline_seconds: int = Field(default=180, ge=20, le=600)
     analysis_max_automatic_retries: int = Field(default=4, ge=0, le=10)
+    analysis_parallel_followups: bool = False
     rag_context_max_chars: int = Field(default=3200, ge=500, le=12000)
 
     # --- Auth ---

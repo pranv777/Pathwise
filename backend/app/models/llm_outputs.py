@@ -32,6 +32,15 @@ class SkillGapOut(BaseModel):
     explanation: str
 
 
+class JobAnalysisOut(JobMatchOut):
+    missing_skills: list[str] = Field(
+        description="Missing skills in priority order, required before optional"
+    )
+    explanation: str = Field(
+        description="One or two sentences explaining the priorities"
+    )
+
+
 class RoadmapItemOut(BaseModel):
     skill: str
     resources: list[str]

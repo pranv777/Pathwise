@@ -42,14 +42,15 @@ def _owned_run(db: Session, run_id: str, user_id: int) -> AnalysisRun:
     return row
 
 
-def _graph(db: Session, run_id: str, token: str | None = None):
+def _graph(db: Session, row: AnalysisRun, token: str | None = None):
     return build_analysis_graph(
-        AnalysisSaver(sessionmaker(bind=db.get_bind()), run_id, token)
+        AnalysisSaver(sessionmaker(bind=db.get_bind()), row.id, token),
+        combined=json.loads(row.inputs).get("combined_analysis", False),
     )
 
 
 def _describe(db: Session, row: AnalysisRun) -> AnalysisRunResponse:
-    snapshot = _graph(db, row.id).get_state({"configurable": {"thread_id": row.id}})
+    snapshot = _graph(db, row).get_state({"configurable": {"thread_id": row.id}})
     checkpoint_id = snapshot.config.get("configurable", {}).get("checkpoint_id")
     next_step = (
         snapshot.next[0] if snapshot.next else (None if checkpoint_id else STEPS[0])
@@ -112,7 +113,7 @@ def create_run(
         row = AnalysisRun(
             id=run_id,
             user_id=current_user.id,
-            inputs=json.dumps(inputs),
+            inputs=json.dumps({**inputs, "combined_analysis": True}),
             deadline_at=datetime.now(UTC)
             + timedelta(seconds=settings.analysis_deadline_seconds),
         )
@@ -122,7 +123,10 @@ def create_run(
         except IntegrityError:
             db.rollback()
             row = _owned_run(db, run_id, current_user.id)
-    if row.user_id != current_user.id or json.loads(row.inputs) != inputs:
+    stored_inputs = json.loads(row.inputs)
+    if row.user_id != current_user.id or any(
+        stored_inputs.get(key) != value for key, value in inputs.items()
+    ):
         raise HTTPException(
             409, "This request identifier already belongs to another preparation plan."
         )
@@ -223,7 +227,7 @@ def resume_run(
         saved = _describe(db, row)
         # A request whose response was lost must not accidentally advance twice.
         if saved.checkpoint_id == body.checkpoint_id:
-            graph = _graph(db, run_id_str, token)
+            graph = _graph(db, row, token)
             graph.invoke(
                 json.loads(row.inputs) if saved.checkpoint_id is None else None,
                 {"configurable": {"thread_id": run_id_str}},

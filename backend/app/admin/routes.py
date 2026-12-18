@@ -40,6 +40,7 @@ AGENTS = [
     "resume",
     "job_matching",
     "skill_gap",
+    "job_analysis",
     "learning",
     "interview",
     "orchestrator",

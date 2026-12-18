@@ -338,6 +338,7 @@ def test_agents_summary_lists_every_agent(client, admin, db_session):
         "resume",
         "job_matching",
         "skill_gap",
+        "job_analysis",
         "learning",
         "interview",
         "orchestrator",

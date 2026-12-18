@@ -31,6 +31,7 @@ _OUTPUT_CODES = {"tool_use_failed", "json_validate_failed"}
 _OUTPUT_LIMITS = {
     "ResumeOut": 1400,
     "JobMatchOut": 450,
+    "JobAnalysisOut": 650,
     "SkillGapOut": 450,
     "RoadmapOut": 1000,
     "InterviewSetOut": 1800,
@@ -84,17 +85,35 @@ def _groq_request(schema, messages, invoke):
         strict_json_schema(schema)
     )
     estimate = math.ceil(len(payload.encode("utf-8")) / 3) + cap + 64
-    reservation = coordinator.reserve(estimate) if settings.quota_enabled else None
+    try:
+        reservation = coordinator.reserve(estimate) if settings.quota_enabled else None
+    except QuotaDeferred as exc:
+        _count(quota_admission_deferrals=1)
+        logger.warning(
+            "groq_admission_deferred model=%s schema=%s retry_after_seconds=%d estimated_tokens=%d",
+            settings.groq_model,
+            schema.__name__,
+            exc.retry_after_seconds,
+            estimate,
+        )
+        raise
     _count(api_attempts=1)
     try:
         response = invoke(cap)
     except APIStatusError as exc:
-        if reservation and exc.status_code == 429:
-            coordinator.settle(reservation, 0)
+        if exc.status_code == 429:
             delay = _retry_after(exc)
-            coordinator.observe_limit(exc, delay)
             _count(provider_throttle_events=1)
-            raise QuotaDeferred(delay or 5) from exc
+            logger.warning(
+                "groq_provider_429 model=%s schema=%s retry_after_seconds=%s",
+                settings.groq_model,
+                schema.__name__,
+                delay,
+            )
+            if reservation:
+                coordinator.settle(reservation, 0)
+                coordinator.observe_limit(exc, delay)
+                raise QuotaDeferred(delay or 5) from exc
         raise
     else:
         if reservation:
