@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Hashable
 from itertools import pairwise
-from typing import Any, Literal, TypedDict
+from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
@@ -78,15 +79,13 @@ def prepare_interview(state: AnalysisState) -> dict:
     return {"interview_questions": [q.model_dump() for q in result.questions]}
 
 
-def after_job_analysis(
-    state: AnalysisState,
-) -> list[Literal["learning", "interview"]]:
+def after_job_analysis(state: AnalysisState) -> list[Hashable]:
     return (
         ["learning", "interview"] if state.get("parallel_followups") else ["learning"]
     )
 
 
-def after_learning(state: AnalysisState) -> Literal["__end__", "interview"]:
+def after_learning(state: AnalysisState) -> str:
     return END if state.get("parallel_followups") else "interview"
 
 
@@ -107,7 +106,7 @@ def build_analysis_graph(saver: AnalysisSaver, *, combined: bool = True):
     builder.add_conditional_edges(
         "job_analysis", after_job_analysis, ["learning", "interview"]
     )
-    builder.add_conditional_edges("learning", after_learning)
+    builder.add_conditional_edges("learning", after_learning, [END, "interview"])
     builder.add_edge("interview", END)
     return builder.compile(
         checkpointer=saver, interrupt_after=["job_analysis", "learning"]
