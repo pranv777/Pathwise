@@ -90,6 +90,24 @@ def test_oversized_requests_rejected_without_reservation(quota):
     coordinator.reserve(100)
 
 
+def test_quota_and_provider_cooldowns_are_independent_per_model(quota):
+    coordinator, clock = quota
+    coordinator.reserve(100, model="primary")
+    with pytest.raises(QuotaDeferred):
+        coordinator.reserve(1, model="primary")
+    reservation = coordinator.reserve(100, model="alternate")
+    coordinator.settle(reservation, 5)
+    coordinator.reserve(95, model="alternate")
+
+    error = SimpleNamespace(response=SimpleNamespace(headers={}), body={})
+    coordinator.observe_limit(error, 120, model="alternate")
+    clock[0] += timedelta(seconds=60)
+    coordinator.reserve(100, model="primary")
+    with pytest.raises(QuotaDeferred) as caught:
+        coordinator.reserve(1, model="alternate")
+    assert caught.value.retry_after_seconds == 60
+
+
 def test_shared_block_survives_new_coordinator(quota):
     coordinator, clock = quota
     coordinator.observe_limit(

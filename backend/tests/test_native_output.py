@@ -8,7 +8,7 @@ from langchain_core.messages import AIMessage
 
 from app.agents.job_matching_agent import run_job_analysis
 from app.config import settings
-from app.models.llm_outputs import JobMatchOut, ResumeOut
+from app.models.llm_outputs import InterviewSetOut, JobMatchOut, ResumeOut, RoadmapOut
 from app.models.schemas import JobListing, StudentProfile
 from app.utils import structured
 
@@ -53,7 +53,7 @@ def provider_error(status, code=None, headers=None):
 def test_native_format_bypasses_function_calling_and_validates_json(monkeypatch):
     model = MagicMock()
     model.bind.return_value.invoke.return_value = AIMessage(content=json.dumps(GOOD))
-    monkeypatch.setattr(structured, "get_llm", lambda _: model)
+    monkeypatch.setattr(structured, "get_llm", lambda _, **kwargs: model)
     assert structured._call_structured(JobMatchOut, [], 0.2) == JobMatchOut(**GOOD)
     model.with_structured_output.assert_not_called()
     format_ = model.bind.call_args.kwargs["response_format"]
@@ -73,7 +73,7 @@ def test_combined_job_analysis_uses_one_structured_request(monkeypatch):
             }
         )
     )
-    monkeypatch.setattr(structured, "get_llm", lambda _: model)
+    monkeypatch.setattr(structured, "get_llm", lambda _, **kwargs: model)
     search = MagicMock(return_value=[])
     monkeypatch.setattr("app.agents.job_matching_agent.search", search)
     job = JobListing(
@@ -113,7 +113,7 @@ def test_nested_schema_is_strict_without_mutating_pydantic_schema():
 def test_empty_or_truncated_outputs_are_recoverable(monkeypatch, message):
     model = MagicMock()
     model.bind.return_value.invoke.return_value = message
-    monkeypatch.setattr(structured, "get_llm", lambda _: model)
+    monkeypatch.setattr(structured, "get_llm", lambda _, **kwargs: model)
     with pytest.raises(structured.StructuredOutputError):
         structured._call_structured(JobMatchOut, [], 0.2)
 
@@ -123,7 +123,7 @@ def test_refusals_are_not_retried(monkeypatch):
     model.bind.return_value.invoke.return_value = AIMessage(
         content="", additional_kwargs={"refusal": "Declined"}
     )
-    monkeypatch.setattr(structured, "get_llm", lambda _: model)
+    monkeypatch.setattr(structured, "get_llm", lambda _, **kwargs: model)
     with pytest.raises(structured.ModelRefusalError):
         structured.invoke_json(JobMatchOut, [])
     assert model.bind.return_value.invoke.call_count == 1
@@ -210,7 +210,7 @@ def test_json_object_compatibility_mode_does_not_enable_tools(monkeypatch):
     monkeypatch.setattr(settings, "groq_structured_output", "json_object")
     model = MagicMock()
     model.bind.return_value.invoke.return_value = AIMessage(content=json.dumps(GOOD))
-    monkeypatch.setattr(structured, "get_llm", lambda _: model)
+    monkeypatch.setattr(structured, "get_llm", lambda _, **kwargs: model)
     assert structured._call_structured(JobMatchOut, [], 0.2).match_score == 70
     assert model.bind.call_args.kwargs["response_format"] == {"type": "json_object"}
     messages = model.bind.return_value.invoke.call_args.args[0]
@@ -223,7 +223,7 @@ def test_truncated_output_retries_with_larger_completion_budget(monkeypatch):
         AIMessage(content="{}", response_metadata={"finish_reason": "length"}),
         AIMessage(content=json.dumps(GOOD)),
     ]
-    monkeypatch.setattr(structured, "get_llm", lambda _: model)
+    monkeypatch.setattr(structured, "get_llm", lambda _, **kwargs: model)
     structured.invoke_json(JobMatchOut, [])
     assert [
         call.kwargs["max_completion_tokens"] for call in model.bind.call_args_list
@@ -238,7 +238,7 @@ def test_admission_deferral_is_not_an_execution_or_output_failure(monkeypatch):
     admission.reserve.side_effect = QuotaDeferred(15)
     monkeypatch.setattr(structured, "coordinator", admission)
     model = MagicMock()
-    monkeypatch.setattr(structured, "get_llm", lambda _: model)
+    monkeypatch.setattr(structured, "get_llm", lambda _, **kwargs: model)
     with pytest.raises(QuotaDeferred):
         structured.invoke_json(JobMatchOut, [])
     model.bind.assert_not_called()
@@ -247,6 +247,101 @@ def test_admission_deferral_is_not_an_execution_or_output_failure(monkeypatch):
     assert structured.stats["provider_throttle_events"] == 0
     assert structured.stats["api_attempts"] == 0
     assert structured.stats["final_execution_failures"] == 0
+
+
+@pytest.mark.parametrize(
+    ("schema", "expected_model"),
+    [
+        (RoadmapOut, "alternate"),
+        (JobMatchOut, "primary"),
+    ],
+)
+def test_request_and_quota_events_use_the_same_model(
+    monkeypatch, schema, expected_model
+):
+    from app.llm_quota import QuotaDeferred, Reservation
+
+    monkeypatch.setattr(settings, "quota_enabled", True)
+    monkeypatch.setattr(settings, "groq_model", "primary")
+    monkeypatch.setattr(settings, "groq_fast_model", "alternate")
+    admission = MagicMock()
+    admission.reserve.return_value = Reservation(f"groq:{expected_model}", 1000)
+    admission.settle.side_effect = lambda r, _: setattr(r, "settled", True)
+    monkeypatch.setattr(structured, "coordinator", admission)
+    model = MagicMock()
+    error = provider_error(429, headers={"retry-after": "6"})
+    model.bind.return_value.invoke.side_effect = error
+    get_model = MagicMock(return_value=model)
+    monkeypatch.setattr(structured, "get_llm", get_model)
+
+    with pytest.raises(QuotaDeferred, match="provider capacity") as caught:
+        structured.invoke_json(schema, [], temperature=0.2)
+
+    assert caught.value.retry_after_seconds == 6
+    get_model.assert_called_once_with(0.2, model_name=expected_model)
+    assert admission.reserve.call_args.kwargs == {"model": expected_model}
+    admission.observe_limit.assert_called_once_with(error, 6, model=expected_model)
+
+
+@pytest.mark.parametrize(
+    "schema,first,second",
+    [
+        (InterviewSetOut, "primary", "alternate"),
+        (ResumeOut, "alternate", "primary"),
+    ],
+)
+@pytest.mark.parametrize("alternate_wait", [None, 3, 12])
+def test_resume_and_interview_try_other_model_on_quota(
+    monkeypatch, alternate_wait, schema, first, second
+):
+    from app.llm_quota import QuotaDeferred, Reservation
+
+    monkeypatch.setattr(settings, "quota_enabled", True)
+    monkeypatch.setattr(settings, "groq_model", "primary")
+    monkeypatch.setattr(settings, "groq_fast_model", "alternate")
+
+    def reserve(tokens, *, model):
+        if model == first:
+            raise QuotaDeferred(8)
+        if alternate_wait:
+            raise QuotaDeferred(alternate_wait)
+        return Reservation(f"groq:{second}", tokens)
+
+    admission = MagicMock()
+    admission.reserve.side_effect = reserve
+    admission.settle.side_effect = lambda r, _: setattr(r, "settled", True)
+    monkeypatch.setattr(structured, "coordinator", admission)
+    model = MagicMock()
+    monkeypatch.setattr(structured, "get_llm", lambda _, **kwargs: model)
+    response_data = (
+        {"questions": []}
+        if schema is InterviewSetOut
+        else {
+            "name": "Jane",
+            "email": "",
+            "skills": [],
+            "education": [],
+            "projects": [],
+            "experience": [],
+            "certifications": [],
+        }
+    )
+    model.bind.return_value.invoke.return_value = AIMessage(
+        content=json.dumps(response_data)
+    )
+    if alternate_wait is None:
+        assert structured.invoke_json(schema, []).model_dump() == response_data
+        model.bind.return_value.invoke.assert_called_once()
+    else:
+        with pytest.raises(QuotaDeferred) as caught:
+            structured.invoke_json(schema, [])
+        assert caught.value.retry_after_seconds == min(8, alternate_wait)
+        model.bind.return_value.invoke.assert_not_called()
+
+    assert [call.kwargs["model"] for call in admission.reserve.call_args_list] == [
+        first,
+        second,
+    ]
 
 
 def test_success_settles_reservation_with_reported_token_usage(monkeypatch):
@@ -263,6 +358,6 @@ def test_success_settles_reservation_with_reported_token_usage(monkeypatch):
         content=json.dumps(GOOD),
         usage_metadata={"input_tokens": 80, "output_tokens": 20, "total_tokens": 100},
     )
-    monkeypatch.setattr(structured, "get_llm", lambda _: model)
+    monkeypatch.setattr(structured, "get_llm", lambda _, **kwargs: model)
     structured.invoke_json(JobMatchOut, [])
     admission.settle.assert_called_once_with(reservation, 100)

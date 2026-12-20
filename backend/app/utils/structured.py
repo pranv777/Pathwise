@@ -21,6 +21,7 @@ from tenacity import RetryCallState, Retrying, retry_if_exception, stop_after_at
 
 from app.config import settings
 from app.llm_quota import QuotaDeferred, coordinator
+from app.models.llm_outputs import InterviewSetOut, ResumeOut, RoadmapOut
 from app.utils.llm import extract_json, get_llm, response_text
 
 logger = logging.getLogger("structured")
@@ -29,12 +30,12 @@ stats: Counter[str] = Counter()
 _stats_lock = Lock()
 _OUTPUT_CODES = {"tool_use_failed", "json_validate_failed"}
 _OUTPUT_LIMITS = {
-    "ResumeOut": 1400,
+    "ResumeOut": 1200,
     "JobMatchOut": 450,
     "JobAnalysisOut": 650,
     "SkillGapOut": 450,
     "RoadmapOut": 1000,
-    "InterviewSetOut": 1800,
+    "InterviewSetOut": 1400,
     "EvaluationOut": 600,
     "RouteOut": 350,
 }
@@ -74,7 +75,7 @@ def strict_json_schema(schema: type[BaseModel]) -> dict[str, Any]:
     return result
 
 
-def _groq_request(schema, messages, invoke):
+def _groq_request(schema, messages, invoke, *, model_name: str):
     cap = min(
         _completion_limit.get() or _OUTPUT_LIMITS.get(schema.__name__, 1000),
         settings.llm_max_output_tokens,
@@ -86,12 +87,16 @@ def _groq_request(schema, messages, invoke):
     )
     estimate = math.ceil(len(payload.encode("utf-8")) / 3) + cap + 64
     try:
-        reservation = coordinator.reserve(estimate) if settings.quota_enabled else None
+        reservation = (
+            coordinator.reserve(estimate, model=model_name)
+            if settings.quota_enabled
+            else None
+        )
     except QuotaDeferred as exc:
         _count(quota_admission_deferrals=1)
         logger.warning(
             "groq_admission_deferred model=%s schema=%s retry_after_seconds=%d estimated_tokens=%d",
-            settings.groq_model,
+            model_name,
             schema.__name__,
             exc.retry_after_seconds,
             estimate,
@@ -106,13 +111,13 @@ def _groq_request(schema, messages, invoke):
             _count(provider_throttle_events=1)
             logger.warning(
                 "groq_provider_429 model=%s schema=%s retry_after_seconds=%s",
-                settings.groq_model,
+                model_name,
                 schema.__name__,
                 delay,
             )
             if reservation:
                 coordinator.settle(reservation, 0)
-                coordinator.observe_limit(exc, delay)
+                coordinator.observe_limit(exc, delay, model=model_name)
                 raise QuotaDeferred(delay or 5) from exc
         raise
     else:
@@ -131,8 +136,16 @@ def _groq_request(schema, messages, invoke):
 def _call_structured(
     schema: type[T], messages: Sequence[BaseMessage], temperature: float
 ) -> T:
-    model = get_llm(temperature)
     if settings.llm_provider == "groq":
+        model_name = settings.groq_model
+        fast_model = settings.groq_fast_model
+        fallback_model = ""
+        if schema in (ResumeOut, RoadmapOut) and fast_model:
+            model_name = fast_model
+            if schema is ResumeOut:
+                fallback_model = settings.groq_model
+        elif schema is InterviewSetOut:
+            fallback_model = fast_model
         # Bind the native API format directly: older langchain-groq versions
         # silently turn method="json_schema" back into function calling.
         if settings.groq_structured_output == "json_schema":
@@ -154,13 +167,29 @@ def _call_structured(
                 ),
                 *messages,
             ]
-        response = _groq_request(
-            schema,
-            request_messages,
-            lambda cap: model.bind(
-                response_format=format_, max_completion_tokens=cap
-            ).invoke(request_messages),
-        )
+
+        def request(name: str):
+            model = get_llm(temperature, model_name=name)
+            return _groq_request(
+                schema,
+                request_messages,
+                lambda cap: model.bind(
+                    response_format=format_, max_completion_tokens=cap
+                ).invoke(request_messages),
+                model_name=name,
+            )
+
+        try:
+            response = request(model_name)
+        except QuotaDeferred as primary:
+            if not fallback_model or fallback_model == model_name:
+                raise
+            try:
+                response = request(fallback_model)
+            except QuotaDeferred as alternate:
+                raise min(
+                    primary, alternate, key=lambda exc: exc.retry_after_seconds
+                ) from None
         if response.additional_kwargs.get("refusal"):
             raise ModelRefusalError("Provider refused structured generation")
         if response.response_metadata.get("finish_reason") == "length":
@@ -169,7 +198,7 @@ def _call_structured(
         if not text.strip():
             raise StructuredOutputError("Provider returned empty structured output")
         return schema.model_validate_json(text)
-    result = model.with_structured_output(schema).invoke(messages)
+    result = get_llm(temperature).with_structured_output(schema).invoke(messages)
     if result is None:
         raise StructuredOutputError("Provider returned no structured output")
     return result if isinstance(result, schema) else schema.model_validate(result)
@@ -191,6 +220,7 @@ def _call_legacy(
             schema,
             request_messages,
             lambda cap: model.invoke(request_messages, max_completion_tokens=cap),
+            model_name=settings.groq_model,
         )
         if settings.llm_provider == "groq"
         else model.invoke(request_messages)

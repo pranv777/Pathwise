@@ -81,14 +81,14 @@ class QuotaCoordinator:
         row.updated_at = now
         return row, now
 
-    def reserve(self, tokens: int) -> Reservation:
+    def reserve(self, tokens: int, *, model: str | None = None) -> Reservation:
         if tokens < 1 or tokens > min(
             settings.groq_tokens_per_minute, settings.groq_tokens_per_day
         ):
             raise ValueError(
                 "Model request exceeds the configured token budget; reduce input/output size"
             )
-        key = "groq:" + settings.groq_model
+        key = "groq:" + (model or settings.groq_model)
         wait = 0.0
         with self.sessions.begin() as db:
             row, now = self._row(db, key)
@@ -122,8 +122,10 @@ class QuotaCoordinator:
                 )
         reservation.settled = True
 
-    def observe_limit(self, error: Any, retry_after: float | None) -> None:
-        key = "groq:" + settings.groq_model
+    def observe_limit(
+        self, error: Any, retry_after: float | None, *, model: str | None = None
+    ) -> None:
+        key = "groq:" + (model or settings.groq_model)
         with self.sessions.begin() as db:
             row, now = self._row(db, key)
             until = now + timedelta(seconds=max(1, retry_after or 5))

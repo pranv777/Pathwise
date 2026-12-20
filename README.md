@@ -299,6 +299,16 @@ and other workloads on the same organization. In Render logs,
 `groq_admission_deferred` identifies a local quota deferral before a model
 call, and `groq_provider_429` identifies an upstream rejection.
 
+With Groq structured output, resume extraction and the learning roadmap
+prefer `GROQ_FAST_MODEL` (GPT-OSS 20B by default). Job analysis and
+interview generation prefer `GROQ_MODEL`. If quota blocks resume extraction
+or interview generation, Pathwise tries the other model once. If both are
+busy, it uses the shorter retry delay. Resume uploads retry once in the same
+request for quota delays of up to six seconds. Each model draws from its own quota
+balance and records its own cooldowns. Set `GROQ_FAST_MODEL` to the primary
+model to use one model. The four quota settings apply to each model. If
+their ceilings differ, use the lower ceiling for each quota setting.
+
 Saved workflows return a waiting state instead of sleeping inside an HTTP request.
 The open browser continues them at the saved retry time, with a default 180-second
 attempt window and bounded transient-error retries. Closing the page stops this
