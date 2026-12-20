@@ -11,7 +11,7 @@ from app.auth.dependencies import get_current_user
 from app.auth.models import User
 from app.config import settings
 from app.llm_quota import QuotaDeferred
-from app.models.schemas import ResumeAnalysisResponse
+from app.models.schemas import ResumeAnalysisResponse, StudentProfile
 from app.rag.vector_store import add_document, delete_user_documents
 from app.rate_limit import limiter
 from app.utils.text_extraction import extract_text
@@ -19,6 +19,17 @@ from app.utils.text_extraction import extract_text
 router = APIRouter(prefix="/api/resume", tags=["resume"])
 
 MAX_UPLOAD_BYTES = settings.max_upload_mb * 1024 * 1024
+
+
+async def _parse_with_quota_retry(text: str) -> StudentProfile:
+    try:
+        return await asyncio.to_thread(run_resume_agent, text)
+    except QuotaDeferred as exc:
+        if exc.retry_after_seconds > 6:
+            raise
+        # Wait briefly for model capacity without making the client resend the file.
+        await asyncio.sleep(exc.retry_after_seconds)
+        return await asyncio.to_thread(run_resume_agent, text)
 
 
 @router.post("/upload", response_model=ResumeAnalysisResponse)
@@ -51,7 +62,7 @@ async def upload_resume(
         )
 
     try:
-        profile = await asyncio.to_thread(run_resume_agent, text)
+        profile = await _parse_with_quota_retry(text)
     except QuotaDeferred as exc:
         raise HTTPException(
             status_code=429,

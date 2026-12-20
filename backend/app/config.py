@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     llm_provider: Literal["groq", "gemini"] = "groq"
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-120b"
+    groq_fast_model: str = "openai/gpt-oss-20b"
     groq_reasoning_effort: Literal["low", "medium", "high"] = "low"
     groq_structured_output: Literal["json_schema", "json_object"] = "json_schema"
     llm_timeout_seconds: int = 40

@@ -77,11 +77,14 @@ def serve(port):
             "This instrumented benchmark expects the configured Groq model"
         )
     transports = set()
-    for temperature in (0.1, 0.2, 0.3, 0.5):
-        transport = get_llm(temperature).client._client._client
-        if id(transport) not in transports:
-            transport.event_hooks["response"].append(observer.observe)
-            transports.add(id(transport))
+    for model_name in {settings.groq_model, settings.groq_fast_model} - {""}:
+        for temperature in (0.1, 0.2, 0.3, 0.5):
+            transport = get_llm(
+                temperature, model_name=model_name
+            ).client._client._client
+            if id(transport) not in transports:
+                transport.event_hooks["response"].append(observer.observe)
+                transports.add(id(transport))
 
     @app.get("/__benchmark/metrics", include_in_schema=False)
     def metrics():
@@ -142,6 +145,7 @@ def main():
             ["git", "rev-parse", "HEAD"], text=True
         ).strip(),
         "model": settings.llm_model_name,
+        "fast_model": settings.groq_fast_model,
         "embedding_model": settings.gemini_embedding_model,
         "dataset": "Existing synthetic development/regression resumes; labels are not independently human reviewed",
         "dataset_hashes_local_file_bytes": manifest(),

@@ -6,6 +6,7 @@ from unittest.mock import patch
 import httpx
 from groq import RateLimitError
 
+from app.llm_quota import QuotaDeferred
 from app.models.schemas import StudentProfile
 
 
@@ -83,6 +84,26 @@ def test_extracted_text_goes_to_the_agent_and_the_vector_store(client, test_user
     body = r.json()
     assert body["profile"]["name"] == "Asha"
     assert body["summary"] == ("Extracted 3 skills, 0 projects, 0 experience entries.")
+
+
+def test_short_quota_deferral_retries_without_resending_the_resume(client, test_user):
+    profile = StudentProfile(name="Asha", skills=["Python"])
+    with (
+        patch(
+            "app.api.routes_resume.run_resume_agent",
+            side_effect=[QuotaDeferred(1), profile],
+        ) as agent,
+        patch("app.api.routes_resume.delete_user_documents") as delete_docs,
+        patch("app.api.routes_resume.add_document") as add_doc,
+    ):
+        response = _upload(client, "cv.txt", b"Python developer")
+
+    assert response.status_code == 200
+    assert agent.call_count == 2
+    delete_docs.assert_called_once_with(test_user.id, "resume")
+    add_doc.assert_called_once_with(
+        "Python developer", "cv.txt", "resume", test_user.id
+    )
 
 
 def test_upload_requires_login():

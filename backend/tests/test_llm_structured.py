@@ -76,13 +76,17 @@ def test_gemini_model_is_built_with_the_configured_options(monkeypatch):
     assert created[0]["model"] == settings.gemini_model
 
 
-def test_get_llm_builds_once_per_temperature(monkeypatch):
-    build = MagicMock(side_effect=lambda t: object())
+def test_get_llm_caches_separately_per_model_and_temperature(monkeypatch):
+    monkeypatch.setattr(settings, "llm_provider", "groq")
+    build = MagicMock(side_effect=lambda t, **kwargs: object())
     monkeypatch.setattr(llm, "_build_llm", build)
     first = llm.get_llm(0.1)
     assert llm.get_llm(0.1) is first
     assert llm.get_llm(0.9) is not first
-    assert build.call_count == 2
+    second = llm.get_llm(0.1, model_name="alternate")
+    assert second is not first
+    assert llm.get_llm(0.1, model_name="alternate") is second
+    assert build.call_count == 3
 
 
 def test_response_text_joins_content_blocks():
@@ -126,14 +130,14 @@ def test_legacy_call_parses_json_text(monkeypatch):
     model.invoke.return_value = SimpleNamespace(
         content='```json\n{"match_score": 5, "matched_skills": [], "missing_skills": [], "rationale": "r"}\n```'
     )
-    monkeypatch.setattr(structured, "get_llm", lambda t: model)
+    monkeypatch.setattr(structured, "get_llm", lambda t, **kwargs: model)
     assert structured._call_legacy(JobMatchOut, [], 0.2).match_score == 5
 
 
 def test_legacy_call_turns_parse_failures_into_structured_errors(monkeypatch):
     model = MagicMock()
     model.invoke.return_value = SimpleNamespace(content="nothing useful")
-    monkeypatch.setattr(structured, "get_llm", lambda t: model)
+    monkeypatch.setattr(structured, "get_llm", lambda t, **kwargs: model)
     with pytest.raises(structured.StructuredOutputError):
         structured._call_legacy(JobMatchOut, [], 0.2)
 

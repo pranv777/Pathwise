@@ -13,10 +13,10 @@ from pydantic import SecretStr
 
 from app.config import settings
 
-_llms: dict[float, BaseChatModel] = {}
+_llms: dict[tuple[str, str, float], BaseChatModel] = {}
 
 
-def _build_llm(temperature: float) -> BaseChatModel:
+def _build_llm(temperature: float, *, model_name: str | None = None) -> BaseChatModel:
     if settings.llm_provider == "groq":
         if not settings.groq_api_key:
             raise RuntimeError(
@@ -25,7 +25,7 @@ def _build_llm(temperature: float) -> BaseChatModel:
         from langchain_groq import ChatGroq
 
         return ChatGroq(
-            model=settings.groq_model,
+            model=model_name or settings.groq_model,
             api_key=SecretStr(settings.groq_api_key),
             temperature=temperature,
             timeout=settings.llm_timeout_seconds,
@@ -49,11 +49,14 @@ def _build_llm(temperature: float) -> BaseChatModel:
     )
 
 
-def get_llm(temperature: float = 0.3) -> BaseChatModel:
-    """Lazily construct one chat model per temperature."""
-    if temperature not in _llms:
-        _llms[temperature] = _build_llm(temperature)
-    return _llms[temperature]
+def get_llm(
+    temperature: float = 0.3, *, model_name: str | None = None
+) -> BaseChatModel:
+    """Lazily construct a client for each provider, model and temperature."""
+    key = (settings.llm_provider, model_name or settings.llm_model_name, temperature)
+    if key not in _llms:
+        _llms[key] = _build_llm(temperature, model_name=model_name)
+    return _llms[key]
 
 
 def response_text(response: BaseMessage) -> str:
